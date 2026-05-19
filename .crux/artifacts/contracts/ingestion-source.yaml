@@ -1,0 +1,18 @@
+id: contract://ingestion-source
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [ingestion-newsapi, ingestion-gdelt, ingestion-rss]
+consumers: [ingestion-scheduler]
+shape:
+  request:
+    fetchBatch:
+      since: "Date"
+  response:
+    fetchBatch:
+      items: "NormalizedArticle[]"
+errors:
+  - SchemaValidationFailed
+bindings:
+  typescript:
+    symbol: "@server/ingestion/adapters/IngestionSource"

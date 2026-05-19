@@ -1,0 +1,97 @@
+schema_version: 1
+module: routing
+
+fixtures:
+  # AC-26 — protected routes redirect to /login when unauthenticated
+  - id: unauthenticated-feed-redirects-to-login
+    ac_id: AC-26
+    class: positive
+    description: /feed with null session resolves to redirect:/login
+
+  - id: unauthenticated-saved-redirects-to-login
+    ac_id: AC-26
+    class: positive
+    description: /saved with null session resolves to redirect:/login
+
+  - id: unauthenticated-settings-redirects-to-login
+    ac_id: AC-26
+    class: positive
+    description: /settings with null session resolves to redirect:/login
+
+  - id: unauthenticated-article-redirects-to-login
+    ac_id: AC-26
+    class: positive
+    description: /article/:id with null session resolves to redirect:/login
+
+  - id: public-login-route-allowed-unauthenticated
+    ac_id: AC-26
+    class: negative
+    description: /login is not protected and allows unauthenticated access
+
+  - id: public-auth-verify-route-allowed-unauthenticated
+    ac_id: AC-26
+    class: negative
+    description: /auth/verify is not protected and allows unauthenticated access
+
+  # AC-7 — onboarding-incomplete redirect
+  - id: authenticated-not-onboarded-feed-redirects-to-onboarding
+    ac_id: AC-7
+    class: positive
+    description: authenticated user with onboardingComplete=false on /feed redirects to /onboarding
+
+  - id: authenticated-not-onboarded-saved-redirects-to-onboarding
+    ac_id: AC-7
+    class: positive
+    description: authenticated user with onboardingComplete=false on /saved redirects to /onboarding
+
+  - id: authenticated-not-onboarded-onboarding-route-allowed
+    ac_id: AC-7
+    class: edge
+    description: user with onboardingComplete=false is allowed to access /onboarding itself
+
+  - id: authenticated-onboarded-feed-allowed
+    ac_id: AC-7
+    class: negative
+    description: authenticated + onboarded user on /feed is NOT redirected to /onboarding
+
+  - id: unauthenticated-redirects-to-login-not-onboarding
+    ac_id: AC-7
+    class: edge
+    description: unauthenticated user on /feed goes to /login, not /onboarding
+
+  # AC-32 — article detail navigation preserves articleId
+  - id: build-article-route-preserves-id
+    ac_id: AC-32
+    class: positive
+    description: buildArticleDetailRoute returns /article/:id with exact id value
+
+  - id: build-article-route-roundtrip-slug
+    ac_id: AC-32
+    class: positive
+    description: buildArticleDetailRoute handles hyphenated slugs without mutation
+
+  - id: guard-allows-article-with-id-param
+    ac_id: AC-32
+    class: positive
+    description: resolveRouteGuard allows /article/:id for authenticated+onboarded user and exposes params.id
+
+  - id: guard-redirects-article-to-login-unauthenticated
+    ac_id: AC-32
+    class: negative
+    description: resolveRouteGuard redirects /article/:id to /login when unauthenticated without id leak
+
+  # AC-34 — settings reachable when authenticated + onboarded
+  - id: settings-allowed-authenticated-onboarded
+    ac_id: AC-34
+    class: positive
+    description: /settings resolves to allow for authenticated + onboarded user
+
+  - id: settings-redirects-to-login-unauthenticated
+    ac_id: AC-34
+    class: negative
+    description: /settings redirects to /login when session is null
+
+  - id: settings-redirects-to-onboarding-not-onboarded
+    ac_id: AC-34
+    class: negative
+    description: /settings redirects to /onboarding when authenticated but not onboarded

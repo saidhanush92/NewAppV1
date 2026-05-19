@@ -1,0 +1,136 @@
+schema_version: 1
+module: rate-limiter
+
+fixtures:
+  # ── AC-6: Magic-link rate limit (≤5/hour/email) ──────────────────────────
+
+  - id: ac6-first-request-allowed
+    ac_id: AC-6
+    class: positive
+    description: First magic-link request for a fresh email key is allowed; remaining = 4.
+
+  - id: ac6-fifth-request-boundary
+    ac_id: AC-6
+    class: positive
+    description: Exactly 5 requests in the window — 5th check returns allowed=true and remaining=0.
+
+  - id: ac6-sixth-request-denied
+    ac_id: AC-6
+    class: negative
+    description: 6th request within the same hour window is denied (allowed=false); no 429 thrown by check().
+
+  - id: ac6-remaining-zero-at-limit
+    ac_id: AC-6
+    class: negative
+    description: remaining reports 0 when bucket is exhausted.
+
+  - id: ac6-reset-at-ms-future
+    ac_id: AC-6
+    class: positive
+    description: resetAtMs is a future timestamp when the limit is exceeded.
+
+  - id: ac6-window-expiry-resets-counter
+    ac_id: AC-6
+    class: positive
+    description: After the 1-hour window passes (fake timers), a new request is allowed again.
+
+  - id: ac6-record-throws-rate-limit-exceeded
+    ac_id: AC-6
+    class: negative
+    description: record() throws RateLimitExceeded when called on a fully exhausted key.
+
+  - id: ac6-rate-limit-exceeded-error-shape
+    ac_id: AC-6
+    class: negative
+    description: RateLimitExceeded is an Error subclass carrying the throttled key on .key.
+
+  - id: ac6-key-isolation
+    ac_id: AC-6
+    class: positive
+    description: Exhausting one email key does not affect a different email key's counter.
+
+  - id: ac6-check-is-readonly
+    ac_id: AC-6
+    class: edge
+    description: Calling check() 10 times without record() does not increment the counter.
+
+  - id: ac6-limit-1-boundary
+    ac_id: AC-6
+    class: boundary
+    description: With limit=1, first request is allowed (remaining=0), second is denied.
+
+  - id: ac6-silent-success-no-throw
+    ac_id: AC-6
+    class: negative
+    description: check() never throws when the limit is exceeded — caller maps to silent 200.
+
+  - id: ac6-result-shape-allowed
+    ac_id: AC-6
+    class: positive
+    description: RateLimitResult for an allowed request has boolean allowed, number remaining, number resetAtMs.
+
+  - id: ac6-result-shape-denied
+    ac_id: AC-6
+    class: negative
+    description: RateLimitResult for a denied request is well-typed and does not throw.
+
+  # ── AC-ANALYTICS-1: Per-user analytics event ingestion rate limiting ──────
+
+  - id: analytics-burst-allowed
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: First analytics event for a user key is allowed; remaining = limit - 1.
+
+  - id: analytics-burst-exhausted
+    ac_id: AC-ANALYTICS-1
+    class: negative
+    description: After filling the burst limit, further events are denied (allowed=false, remaining=0).
+
+  - id: analytics-window-expiry
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: After the analytics window expires (fake timers), event ingestion is allowed again.
+
+  - id: analytics-user-isolation
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: Exhausting userA's event counter does not affect userB's independent counter.
+
+  - id: analytics-arbitrary-window
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: Arbitrary windowSec values (e.g. 300s) are honoured; resetAtMs reflects window end.
+
+  - id: analytics-record-increments
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: Three record() calls reduce remaining by 3 for an analytics event key.
+
+  # ── RateLimitExceeded error class ─────────────────────────────────────────
+
+  - id: error-class-constructible
+    ac_id: AC-6
+    class: positive
+    description: RateLimitExceeded can be constructed directly with a key string.
+
+  - id: error-class-message
+    ac_id: AC-6
+    class: positive
+    description: RateLimitExceeded message contains the words "rate limit".
+
+  - id: error-class-name
+    ac_id: AC-6
+    class: positive
+    description: RateLimitExceeded.name equals the string "RateLimitExceeded".
+
+  # ── Input validation ──────────────────────────────────────────────────────
+
+  - id: input-validation-window-zero
+    ac_id: AC-6
+    class: negative
+    description: check() throws when windowSec <= 0 (invalid window boundary).
+
+  - id: input-validation-negative-limit
+    ac_id: AC-6
+    class: negative
+    description: check() throws when limit is negative (invalid bucket size).

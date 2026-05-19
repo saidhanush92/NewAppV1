@@ -1,0 +1,223 @@
+schema_version: 1
+module: dedup
+fixtures:
+  # ─── AC-16: URL-based deduplication ─────────────────────────────────────────
+
+  - id: url-dedup-no-match
+    ac_id: AC-16
+    class: positive
+    description: >
+      dedupByUrl returns isDuplicate=false when no existing article in the DB
+      shares the canonical URL of the incoming article.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: url-dedup-exact-match
+    ac_id: AC-16
+    class: positive
+    description: >
+      dedupByUrl returns isDuplicate=true and the canonical article id when an
+      article with exactly the same canonical URL already exists in the DB.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: url-dedup-utm-source-stripped
+    ac_id: AC-16
+    class: positive
+    description: >
+      dedupByUrl strips utm_source from the incoming URL before lookup;
+      the canonicalized URL matches an existing article stored without
+      tracking params.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: url-dedup-all-tracking-params-stripped
+    ac_id: AC-16
+    class: positive
+    description: >
+      dedupByUrl strips utm_medium, utm_campaign, fbclid, and gclid before
+      comparison, per the URL-canonicalization invariant in the module spec.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: url-dedup-scheme-normalization
+    ac_id: AC-16
+    class: edge
+    description: >
+      HTTP and HTTPS variants of the same URL are treated as identical after
+      scheme normalization; the incoming HTTP URL matches a canonical stored
+      as HTTPS.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: url-dedup-different-path-no-match
+    ac_id: AC-16
+    class: negative
+    description: >
+      dedupByUrl returns isDuplicate=false when the URL differs after
+      canonicalization (different path segment); no false positive.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: url-dedup-host-casing-normalization
+    ac_id: AC-16
+    class: edge
+    description: >
+      dedupByUrl normalizes host casing so https://EXAMPLE.COM/article/123
+      matches the canonical https://example.com/article/123 after lowercasing.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: url-dedup-trailing-slash-normalization
+    ac_id: AC-16
+    class: edge
+    description: >
+      dedupByUrl treats https://example.com/article and
+      https://example.com/article/ as duplicates; trailing slash is
+      normalized during canonicalization.
+    path: tests/dedup/dedup.integration.test.ts
+
+  # ─── AC-17: Trigram-based deduplication ─────────────────────────────────────
+
+  - id: trgm-dedup-no-match
+    ac_id: AC-17
+    class: positive
+    description: >
+      dedupByTrgm returns isDuplicate=false when no article in the DB has a
+      title with trigram similarity >= 0.7 within the 48h window.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: trgm-dedup-high-similarity-match
+    ac_id: AC-17
+    class: positive
+    description: >
+      dedupByTrgm returns isDuplicate=true when a slightly rephrased but
+      highly similar title (>= 0.7 trigram) exists within the 48h window.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: trgm-dedup-outside-window
+    ac_id: AC-17
+    class: negative
+    description: >
+      dedupByTrgm returns isDuplicate=false when the only similar-title article
+      is older than the windowHours argument (49h > 48h default window).
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: trgm-dedup-below-threshold
+    ac_id: AC-17
+    class: negative
+    description: >
+      dedupByTrgm returns isDuplicate=false when the existing article title has
+      trigram similarity below the 0.7 threshold (clearly different topic).
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: trgm-dedup-custom-window
+    ac_id: AC-17
+    class: edge
+    description: >
+      A custom windowHours=24 excludes an article published 25 hours ago even
+      though it would be in-window for the default 48h window.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: trgm-dedup-0-7-similarity-boundary
+    ac_id: AC-17
+    class: edge
+    description: >
+      dedupByTrgm returns isDuplicate=true at the 0.7 similarity boundary.
+      Uses fixture pair "The quick brown fox jumps over the lazy dog" vs
+      "The quick brown fox jumps over lazy dog" with pg_trgm similarity ~0.71.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: trgm-dedup-zero-window
+    ac_id: AC-17
+    class: edge
+    description: >
+      dedupByTrgm with windowHours=0 returns isDuplicate=false regardless
+      of trigram similarity, since no past articles fall within a zero-hour window.
+    path: tests/dedup/dedup.integration.test.ts
+
+  # ─── AC-18: Earliest-published canonical; later sources merged ───────────────
+
+  - id: merge-sources-appends-source
+    ac_id: AC-18
+    class: positive
+    description: >
+      mergeSources appends the new source string to the canonical article's
+      additional_sources array in the DB.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: merge-sources-accumulates-multiple
+    ac_id: AC-18
+    class: positive
+    description: >
+      Calling mergeSources three times with different sources accumulates all
+      three entries in additional_sources.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: merge-sources-idempotency
+    ac_id: AC-18
+    class: edge
+    description: >
+      mergeSources is idempotent: calling it twice with the same source
+      (e.g., "reuters.com") adds the source exactly once to additional_sources.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: merge-sources-preserves-original-source
+    ac_id: AC-18
+    class: positive
+    description: >
+      mergeSources does not overwrite the original source field; only
+      additional_sources is modified.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: merge-sources-nonexistent-canonical
+    ac_id: AC-18
+    class: negative
+    description: >
+      mergeSources throws DedupCanonicalConflict when the canonicalId UUID does
+      not correspond to any article in the DB.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: earliest-published-wins-canonical
+    ac_id: AC-18
+    class: edge
+    description: >
+      When two articles share the same canonical URL, dedupByUrl resolves to
+      the article with the earliest publishedAt timestamp as the canonical.
+    path: tests/dedup/dedup.integration.test.ts
+
+  # ─── FR-DEDUP-1: Hit counters increment exactly once per duplicate ────────────
+
+  - id: url-hits-increments-once-on-duplicate
+    ac_id: FR-DEDUP-1
+    class: positive
+    description: >
+      dedup_url_hits counter for the canonical article increments by exactly 1
+      when dedupByUrl detects a duplicate.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: url-hits-no-increment-on-non-duplicate
+    ac_id: FR-DEDUP-1
+    class: negative
+    description: >
+      dedup_url_hits counter does not change when dedupByUrl returns
+      isDuplicate=false (no match found).
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: trgm-hits-increments-once-on-duplicate
+    ac_id: FR-DEDUP-1
+    class: positive
+    description: >
+      dedup_trgm_hits counter for the canonical article increments by exactly 1
+      when dedupByTrgm detects a near-duplicate.
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: trgm-hits-no-increment-on-non-duplicate
+    ac_id: FR-DEDUP-1
+    class: negative
+    description: >
+      dedup_trgm_hits counter does not change when dedupByTrgm returns
+      isDuplicate=false (title similarity below threshold).
+    path: tests/dedup/dedup.integration.test.ts
+
+  - id: url-hits-increments-per-call
+    ac_id: FR-DEDUP-1
+    class: edge
+    description: >
+      Calling dedupByUrl twice on the same incoming article increments
+      dedup_url_hits by 2 total (once per independent pipeline-run call),
+      confirming the counter is per-duplicate-event not per-article.
+    path: tests/dedup/dedup.integration.test.ts

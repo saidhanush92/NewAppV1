@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>TechCrunch</title>
+    <link>https://techcrunch.com</link>
+    <description>Technology news and analysis</description>
+    <item>
+      <title>AI Startup Raises $500M in Series C Funding Round</title>
+      <link>https://techcrunch.com/2026/05/17/ai-startup-raises-500m/</link>
+      <description>A leading AI startup announced a massive funding round to expand its language model offerings.</description>
+      <pubDate>Sun, 17 May 2026 08:00:00 +0000</pubDate>
+      <guid>https://techcrunch.com/2026/05/17/ai-startup-raises-500m/</guid>
+    </item>
+    <item>
+      <title>Google Releases New Search Algorithm Update Affecting Rankings</title>
+      <link>https://techcrunch.com/2026/05/17/google-search-algorithm-update/</link>
+      <description>Google has rolled out a significant update affecting search result rankings worldwide.</description>
+      <pubDate>Sun, 17 May 2026 09:30:00 +0000</pubDate>
+      <guid>https://techcrunch.com/2026/05/17/google-search-algorithm-update/</guid>
+    </item>
+    <item>
+      <title>The Future of Quantum Computing in 2026</title>
+      <link>https://techcrunch.com/2026/05/17/quantum-computing-future/</link>
+      <description>Quantum computing breakthroughs are accelerating faster than expected this year.</description>
+      <pubDate>Sun, 17 May 2026 07:15:00 +0000</pubDate>
+      <guid>https://techcrunch.com/2026/05/17/quantum-computing-future/</guid>
+    </item>
+  </channel>
+</rss>

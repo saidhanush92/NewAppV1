@@ -1,0 +1,86 @@
+{
+  "pipeline": "greenfield-visual",
+  "current_gate": 7,
+  "gates_completed": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "drift_signatures": {},
+  "last_updated": "2026-05-17T07:52:57.669Z",
+  "manifest_versions": {},
+  "run_id": "d727cab4",
+  "architecture_loop": {
+    "active": false,
+    "stage": "complete",
+    "mode": "assisted",
+    "decision_categories_total": 5,
+    "decision_categories_pending": 0,
+    "decision_categories_resolved": 5,
+    "pending_categories": [],
+    "resolved_decisions": [
+      {
+        "category": "hosting",
+        "alternatives_offered": [
+          "Vercel + managed Postgres (Neon/Supabase)",
+          "Single VPS Docker Compose self-hosted Postgres",
+          "Render / Fly.io PaaS"
+        ],
+        "user_choice": "Vercel + managed Postgres (Neon/Supabase)",
+        "rationale": "Best fit for React + magic-link auth + 5-20 user private beta. Vercel Cron handles 4x/day ingestion. Free/cheap tier covers ~500 articles/day. Managed Postgres closes 4 of 5 NFR tbd_fields (backup, uptime monitor, retention, RPO/RTO). Trade-off accepted: function timeout caps summarizer batch — mitigated by splitting batches per source.",
+        "resolved_at": "2026-05-17T06:05:28.852Z"
+      },
+      {
+        "category": "topology",
+        "alternatives_offered": [
+          "Next.js monorepo with API routes + Vercel Cron",
+          "Split Vite SPA + serverless functions",
+          "Next.js + dedicated worker on Render/Fly"
+        ],
+        "user_choice": "Next.js monorepo: pages + API routes + Vercel Cron",
+        "rationale": "Best fit for Vercel hosting decision. Single Next.js app: UI screens as pages, feed-api/saved-api/auth-* as API routes, ingestion-scheduler as Vercel Cron-triggered serverless function. One repo, one deploy, SSR available if needed.",
+        "resolved_at": "2026-05-17T06:07:39.148Z"
+      },
+      {
+        "category": "queue",
+        "alternatives_offered": [
+          "Vercel Cron + serverless function",
+          "GitHub Actions schedule + HTTPS webhook",
+          "Upstash QStash external scheduler"
+        ],
+        "user_choice": "Vercel Cron triggering serverless function",
+        "rationale": "Native to Vercel hosting. Triggers /api/cron/ingest 4x/day per source. No external infra. Per-source batch isolation mitigates Vercel function timeout cap. Sync summarizer means no per-article queueing needed — only batch trigger.",
+        "resolved_at": "2026-05-17T06:07:39.166Z"
+      },
+      {
+        "category": "state-store",
+        "alternatives_offered": [
+          "Postgres-only",
+          "Postgres + Upstash Redis hot path",
+          "Postgres + Vercel KV"
+        ],
+        "user_choice": "Postgres-only (sessions + rate_limit_counters tables)",
+        "rationale": "Single durable source for 5-20 user beta. No Redis to maintain. Postgres handles concurrency via Vercel serverless connection pooling. Resolves NFR session storage uncertainty without adding a second datastore.",
+        "resolved_at": "2026-05-17T06:07:39.186Z"
+      },
+      {
+        "category": "auth",
+        "alternatives_offered": [
+          "Resend",
+          "Postmark",
+          "AWS SES"
+        ],
+        "user_choice": "Resend for email-delivery vendor (auth pattern forced: magic-link + http-only cookie + rate-limiter)",
+        "rationale": "Closes OQ-3. Resend's React-email integration + 100/day free tier + TypeScript-first SDK match the Next.js + TS stack. Lower setup cost than SES sandbox graduation; comparable deliverability to Postmark for low volume.",
+        "resolved_at": "2026-05-17T06:07:39.202Z"
+      }
+    ],
+    "iteration_count": 5,
+    "max_iterations": 12,
+    "started_at": "2026-05-17T06:04:03.531Z",
+    "last_updated": "2026-05-17T06:11:13.948Z"
+  }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>BBC Technology</title>
+    <link>https://www.bbc.co.uk/technology</link>
+    <description>BBC Technology News</description>
+    <item>
+      <title>Fresh Article Published Today</title>
+      <link>https://www.bbc.co.uk/news/technology/fresh-today</link>
+      <description>This article was just published today.</description>
+      <pubDate>Sun, 17 May 2026 08:00:00 +0000</pubDate>
+      <guid>https://www.bbc.co.uk/news/technology/fresh-today</guid>
+    </item>
+    <item>
+      <title>Stale Article From Ten Days Ago</title>
+      <link>https://www.bbc.co.uk/news/technology/old-story-10-days</link>
+      <description>This article was published 10 days ago — well outside the 7-day window.</description>
+      <pubDate>Thu, 07 May 2026 08:00:00 +0000</pubDate>
+      <guid>https://www.bbc.co.uk/news/technology/old-story-10-days</guid>
+    </item>
+    <item>
+      <title>Article Published Exactly 7 Days Ago</title>
+      <link>https://www.bbc.co.uk/news/technology/boundary-7-days</link>
+      <description>This article sits right at the 7-day boundary.</description>
+      <pubDate>Sun, 10 May 2026 08:00:00 +0000</pubDate>
+      <guid>https://www.bbc.co.uk/news/technology/boundary-7-days</guid>
+    </item>
+  </channel>
+</rss>

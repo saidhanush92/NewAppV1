@@ -1,0 +1,16 @@
+id: contract://unsave-article
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [saved-api]
+consumers: [saved-list-ui]
+shape:
+  request:
+    unsave:
+      articleId: "string"
+  response:
+    unsave:
+      ok: "boolean"
+bindings:
+  typescript:
+    symbol: "@server/api/saved#unsave"

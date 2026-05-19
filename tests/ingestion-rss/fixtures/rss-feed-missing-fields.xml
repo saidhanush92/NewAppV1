@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Partial Feed</title>
+    <link>https://example.com</link>
+    <description>A feed with some malformed entries</description>
+    <item>
+      <title>Valid Article With All Fields</title>
+      <link>https://example.com/valid-article</link>
+      <description>This article has all required fields present.</description>
+      <pubDate>Sun, 17 May 2026 08:00:00 +0000</pubDate>
+      <guid>https://example.com/valid-article</guid>
+    </item>
+    <item>
+      <!-- Missing <link> — required field -->
+      <title>Article Without a URL</title>
+      <description>This item is missing the link field entirely.</description>
+      <pubDate>Sun, 17 May 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <!-- Missing <title> — required field -->
+      <link>https://example.com/no-title-article</link>
+      <description>This item is missing the title field.</description>
+      <pubDate>Sun, 17 May 2026 10:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <!-- Missing <pubDate> — required field -->
+      <title>Article Without Published Date</title>
+      <link>https://example.com/no-date-article</link>
+      <description>This item has no pubDate.</description>
+    </item>
+  </channel>
+</rss>

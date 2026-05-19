@@ -1,0 +1,17 @@
+id: contract://route-guard
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [auth-session]
+consumers: [routing]
+shape:
+  request:
+    isAuthenticated:
+      cookie: "string"
+  response:
+    isAuthenticated:
+      ok: "boolean"
+      redirectTo: "string | null"
+bindings:
+  typescript:
+    symbol: "@server/auth/session#guardRoute"

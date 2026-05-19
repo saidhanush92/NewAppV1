@@ -1,0 +1,17 @@
+{
+  "mode": "greenfield",
+  "pipeline": "greenfield-visual",
+  "pipeline_version": 2,
+  "surface": "visual",
+  "domain": "generic-saas",
+  "compliance": "standard",
+  "design_source": "open-design",
+  "style": {
+    "archetype": "bento-data-dense",
+    "freeform_notes": "Card-based feed UI with swipe interactions. Visual hierarchy emphasizing article metadata (headline, summary, source). Tinder-style gesture affordances."
+  },
+  "stack": "typescript",
+  "framework": "react",
+  "detected_at": "2026-05-16T17:37:55Z",
+  "detection_notes": "Greenfield project: news aggregator web app with React frontend, Node.js/TypeScript backend, Postgres storage. Visual surface with article card feed and detail views → greenfield-visual pipeline. design_source: open-design."
+}

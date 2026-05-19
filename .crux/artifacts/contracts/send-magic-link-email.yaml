@@ -1,0 +1,20 @@
+id: contract://send-magic-link-email
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [email-delivery]
+consumers: [auth-magic-link]
+shape:
+  request:
+    sendMagicLink:
+      to: "string"
+      link: "string"
+  response:
+    sendMagicLink:
+      receipt: "DeliveryReceipt"
+errors:
+  - EmailDeliveryFailed
+  - EmailVendorRateLimited
+bindings:
+  typescript:
+    symbol: "@server/lib/email#sendMagicLink"

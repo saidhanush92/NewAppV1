@@ -1,0 +1,19 @@
+id: contract://initial-topics
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [user-prefs]
+consumers: [onboarding-ui]
+shape:
+  request:
+    submitInitialTopics:
+      userId: "string"
+      topics: "string[]"
+  response:
+    submitInitialTopics:
+      ok: "boolean"
+errors:
+  - ZeroTopicsError
+bindings:
+  typescript:
+    symbol: "@server/prefs#submitInitialTopics"

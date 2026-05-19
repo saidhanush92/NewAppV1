@@ -1,0 +1,179 @@
+schema_version: 1
+module: auth-session
+
+fixtures:
+  # -------------------------------------------------------------------------
+  # AC-4 — Session persists 30 days via secure HTTP-only cookie
+  # -------------------------------------------------------------------------
+
+  - id: ac4-cookie-max-age-30-days
+    ac_id: AC-4
+    class: positive
+    description: >
+      createSession returns a SessionCookie with maxAge = 2592000 seconds (30 days),
+      satisfying the Max-Age requirement of AC-4.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac4-cookie-httponly-flag
+    ac_id: AC-4
+    class: positive
+    description: >
+      createSession returns a SessionCookie with httpOnly = true,
+      ensuring the cookie is inaccessible to JavaScript (AC-4 HttpOnly requirement).
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac4-cookie-secure-flag
+    ac_id: AC-4
+    class: positive
+    description: >
+      createSession returns a SessionCookie with secure = true,
+      restricting transmission to HTTPS (AC-4 Secure requirement).
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac4-cookie-samesite-lax
+    ac_id: AC-4
+    class: positive
+    description: >
+      createSession returns a SessionCookie with sameSite = 'lax',
+      satisfying the SameSite=Lax requirement of AC-4.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac4-readsession-within-window
+    ac_id: AC-4
+    class: positive
+    description: >
+      readSession resolves to the owning user within the 30-day validity window,
+      proving subsequent authenticated requests succeed without re-prompting (AC-4).
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac4-session-stored-in-db
+    ac_id: AC-4
+    class: positive
+    description: >
+      Session row is persisted in the Postgres sessions table immediately after
+      createSession, so readSession can retrieve it (real DB, no mocking).
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac4-expiresat-30-day-window
+    ac_id: AC-4
+    class: positive
+    description: >
+      Session expiresAt timestamp is approximately now + 30 days (±5 s tolerance),
+      matching the Max-Age value returned in the cookie.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac4-multiple-reads-same-session
+    ac_id: AC-4
+    class: positive
+    description: >
+      Two consecutive readSession calls with the same cookie resolve to the same
+      user, proving the session stays alive for repeated requests within the window.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac4-expired-session-rejected-fake-timer
+    ac_id: AC-4
+    class: negative
+    description: >
+      readSession throws SessionExpiredError when the fake clock is advanced past
+      the 30-day TTL, proving expired sessions are not accepted (fake-timer path).
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac4-expired-session-db-seeded-past
+    ac_id: AC-4
+    class: negative
+    description: >
+      readSession throws SessionExpiredError when the session row in Postgres has
+      expires_at = NOW() - interval '1 second' (DB-seeded boundary, no fake timers).
+      Proves the implementation checks the Postgres column, not just a live clock call.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac4-valid-session-db-seeded-future
+    ac_id: AC-4
+    class: edge
+    description: >
+      readSession succeeds when the session row in Postgres has
+      expires_at = NOW() + interval '1 second' (DB-seeded boundary, no fake timers).
+      Proves the just-barely-valid boundary is accepted.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  # -------------------------------------------------------------------------
+  # AC-5 — Logout invalidates the session server-side
+  # -------------------------------------------------------------------------
+
+  - id: ac5-invalidate-removes-session
+    ac_id: AC-5
+    class: positive
+    description: >
+      invalidateSession removes the session from the store; a subsequent
+      readSession with the old cookie value returns null (AC-5 server-side
+      invalidation requirement). Contract: row is deleted; null is returned,
+      not SessionExpiredError.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac5-old-cookie-does-not-reauthenticate
+    ac_id: AC-5
+    class: negative
+    description: >
+      After invalidateSession, reusing the original cookie value returns null —
+      the deleted row is not found so readSession resolves to null (not an error),
+      satisfying AC-5 "reusing the old cookie value does not re-authenticate".
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac5-single-device-logout-preserves-other-sessions
+    ac_id: AC-5
+    class: positive
+    description: >
+      Invalidating one session for a user leaves other concurrent sessions
+      (e.g., second browser tab) intact, proving per-session invalidation
+      rather than global account logout.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac5-unknown-cookie-returns-null
+    ac_id: AC-5
+    class: edge
+    description: >
+      readSession returns null for a well-formed but non-existent UUID-shaped
+      cookie value, providing a clean boundary for the protected-route redirect
+      logic. Contract: no row found → null.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac5-malformed-cookie-empty-string
+    ac_id: AC-5
+    class: edge
+    description: >
+      readSession returns null for an empty string cookie and never throws.
+      Prevents unhandled parse exceptions from becoming 500 errors when the
+      cookie header is missing or empty.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac5-malformed-cookie-garbage-string
+    ac_id: AC-5
+    class: edge
+    description: >
+      readSession returns null for a structurally garbage cookie string
+      ("not-a-valid-cookie-at-all") and never throws. Proves malformed input
+      is handled safely without hitting an unhandled parse-error code path.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  - id: ac5-invalidate-idempotent
+    ac_id: AC-5
+    class: edge
+    description: >
+      Calling invalidateSession twice on the same sessionId does not throw —
+      idempotent invalidation prevents 500 errors on double-logout race
+      conditions.
+    path: tests/auth-session/session-lifecycle.integration.test.ts
+
+  # -------------------------------------------------------------------------
+  # AC-4 + AC-5 joint — full vertical slice
+  # -------------------------------------------------------------------------
+
+  - id: ac4-ac5-full-session-lifecycle
+    ac_id: AC-4
+    class: positive
+    description: >
+      End-to-end session lifecycle: createSession (cookie attributes verified) →
+      readSession within window (authenticated) → invalidateSession (logout) →
+      readSession with old cookie (returns null, contract: row deleted).
+      Exercises both AC-4 and AC-5 in a single integration flow.
+    path: tests/auth-session/session-lifecycle.integration.test.ts

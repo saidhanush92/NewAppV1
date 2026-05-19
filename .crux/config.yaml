@@ -1,0 +1,92 @@
+# CRUX project config — populated by `crux init`
+# See docs/CONFIG.md for the complete schema reference.
+
+project:
+  name: <project-name>
+  client: null
+  engagement: null
+
+domain:
+  name: generic-saas
+  version: latest
+
+stack:
+  primary: typescript
+  framework: null
+  test_runner: null
+  package_manager: null
+
+budget:
+  per_gate_cap_usd: 50
+  per_run_cap_usd: 500
+  per_run_hard_stop_usd: 2000
+  alert_channel: null
+
+models:
+  default:
+    judgment: opus
+    execution: sonnet
+    mechanical: haiku
+  by_module_complexity:
+    crud:
+      execution: haiku
+    standard:
+      execution: sonnet
+    complex:
+      execution: sonnet
+      escalate_on_retry: opus
+
+mcp_allowlist:
+  - crux
+  - context7
+  - knowledge_docs
+  - github
+  - claude_preview
+
+drift:
+  enabled: true
+  routes_to_diff_pipeline: true
+
+review:
+  default_severity: human-review
+  fixer_acts_on:
+    - auto-fix-safe
+
+retries:
+  test_writer_verifier: 3
+  code_builder_test_runner: 3
+  modules_critique: 2
+  fixer_reviewer: 2
+
+audit:
+  capture_agent_transcripts: true
+  capture_computation_log: false
+  sink:
+    local: .crux/audit
+    central: null
+
+integrations:
+  require_sandbox_verification: true
+  secrets_path: .crux/secrets
+
+notifications:
+  channels:
+    teams: null
+    slack: null
+    email: null
+  events:
+    gate_approved: []
+    gate_blocked: []
+    run_complete: []
+    cost_warning: []
+    cost_pause: []
+
+forum:
+  format: jsonl
+  per_agent_filtering: true
+  max_entries_in_context: 50
+
+harness:
+  hooks_template: standard
+  file_size_limit_lines: 800
+  function_size_limit_lines: 50

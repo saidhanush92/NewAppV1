@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "gate": 4,
+  "surface": "visual",
+  "entry_file": "design/mock.html",
+  "mounted_at": "body",
+  "viewport_canonical": "1280x800",
+  "design_source": "ai-designed-hybrid",
+  "tree": {
+    "component": "AppRoot",
+    "handle": "app-root",
+    "children": [
+      {
+        "component": "LeftRail",
+        "handle": "left-rail",
+        "children": [
+          {"component": "Brand", "handle": "brand"},
+          {"component": "RailNav", "handle": "rail-nav", "children": [
+            {"component": "NavItem", "handle": "nav-feed"},
+            {"component": "NavItem", "handle": "nav-saved"},
+            {"component": "NavItem", "handle": "nav-settings"}
+          ]},
+          {"component": "RailSession", "handle": "rail-session"}
+        ]
+      },
+      {
+        "component": "Main",
+        "handle": "main-column",
+        "children": [
+          {"component": "Masthead", "handle": "masthead"},
+          {"component": "Stage", "handle": "stage", "children": [
+            {"component": "Deck", "handle": "deck", "children": [
+              {"component": "EmptyState", "handle": "empty-state"},
+              {"component": "FeedCard", "handle": "card-{id}", "repeat": "N", "children": [
+                {"component": "TierHead", "children": [
+                  {"component": "TopicTag", "handle": "card-topic"},
+                  {"component": "Headline", "handle": "card-headline"}
+                ]},
+                {"component": "Summary", "handle": "card-summary"},
+                {"component": "TierMeta", "children": [
+                  {"component": "SourceChain", "handle": "source-chain"},
+                  {"component": "Timestamp", "handle": "card-timestamp"},
+                  {"component": "KbdRow", "handle": "card-kbd-row"}
+                ]}
+              ]}
+            ]}
+          ]},
+          {"component": "ActionRow", "handle": "action-row", "children": [
+            {"component": "GhostButton", "handle": "btn-dismiss"},
+            {"component": "GhostButton", "handle": "btn-open"},
+            {"component": "GhostButton", "handle": "btn-save"}
+          ]}
+        ]
+      },
+      {
+        "component": "RightRail",
+        "handle": "right-rail",
+        "children": [
+          {"component": "PeekCard", "handle": "peek-card"},
+          {"component": "KeyboardLegend", "handle": "keyboard-legend"},
+          {"component": "RightCounter", "handle": "right-counter"}
+        ]
+      },
+      {
+        "component": "ReaderModal",
+        "handle": "reader-scrim",
+        "overlay": true,
+        "children": [
+          {"component": "ReaderSheet", "handle": "reader-sheet", "children": [
+            {"component": "ReaderHead", "children": [
+              {"component": "ReaderEyebrow"},
+              {"component": "ReaderClose", "handle": "reader-close"}
+            ]},
+            {"component": "ReaderBody", "children": [
+              {"component": "ReaderHeadline", "handle": "reader-headline"},
+              {"component": "ReaderLede", "handle": "reader-lede"},
+              {"component": "ReaderProse", "handle": "reader-prose"}
+            ]},
+            {"component": "ReaderFoot", "children": [
+              {"component": "ReaderSources", "handle": "reader-sources"},
+              {"component": "GhostButton", "handle": "reader-btn-dismiss"},
+              {"component": "GhostButton", "handle": "reader-btn-save"}
+            ]}
+          ]}
+        ]
+      },
+      {
+        "component": "MobileTabbar",
+        "handle": "mobile-tabbar",
+        "viewport_constraint": "<=768px",
+        "children": [
+          {"component": "Tab", "handle": "tab-feed"},
+          {"component": "Tab", "handle": "tab-saved"},
+          {"component": "Tab", "handle": "tab-settings"}
+        ]
+      },
+      {
+        "component": "AuthShell",
+        "handle": "screen-auth",
+        "route": "/login",
+        "children": [
+          {"component": "AuthRequestCard", "handle": "auth-request-card", "children": [
+            {"component": "EmailInput", "handle": "auth-email-input"},
+            {"component": "SubmitButton", "handle": "auth-submit"},
+            {"component": "SuccessPanel", "handle": "login-check-email"}
+          ]},
+          {"component": "AuthVerifyCard", "handle": "auth-verify-card", "children": [
+            {"component": "ExpiredPanel", "handle": "auth-expired"}
+          ]}
+        ]
+      },
+      {
+        "component": "OnboardingShell",
+        "handle": "screen-onboarding",
+        "route": "/onboarding",
+        "children": [
+          {"component": "OnboardingBanner", "handle": "onboarding-banner"},
+          {"component": "OnboardingTopicGrid", "handle": "onboarding-topics", "children": [
+            {"component": "TopicChip", "handle": "topic-tech"},
+            {"component": "TopicChip", "handle": "topic-business"},
+            {"component": "TopicChip", "handle": "topic-world"},
+            {"component": "TopicChip", "handle": "topic-science"},
+            {"component": "TopicChip", "handle": "topic-sports"}
+          ]},
+          {"component": "ContinueButton", "handle": "onboarding-continue"},
+          {"component": "OnboardingGestureOverlay", "handle": "onboarding-gesture-overlay"}
+        ]
+      },
+      {
+        "component": "SavedListScreen",
+        "handle": "screen-saved",
+        "route": "/saved",
+        "children": [
+          {"component": "LeftRail"},
+          {"component": "SavedHeader", "children": [
+            {"component": "SavedCount", "handle": "saved-count"}
+          ]},
+          {"component": "SavedList", "handle": "saved-list", "children": [
+            {"component": "SavedRow", "handle": "saved-row", "repeat": "N", "children": [
+              {"component": "UnsaveButton", "handle": "unsave-button"}
+            ]}
+          ]},
+          {"component": "SavedListSentinel", "handle": "saved-list-sentinel"}
+        ]
+      },
+      {
+        "component": "SettingsScreen",
+        "handle": "screen-settings",
+        "route": "/settings",
+        "children": [
+          {"component": "LeftRail"},
+          {"component": "RefineTopicsPrompt", "handle": "refine-prompt"},
+          {"component": "AccountSection", "children": [
+            {"component": "EmailValue", "handle": "settings-email"},
+            {"component": "SavedCountValue", "handle": "settings-saved-count"}
+          ]},
+          {"component": "SettingsTopicGrid", "handle": "settings-topics", "children": [
+            {"component": "TopicChip", "handle": "settings-topic-tech"},
+            {"component": "TopicChip", "handle": "settings-topic-business"},
+            {"component": "TopicChip", "handle": "settings-topic-world"},
+            {"component": "TopicChip", "handle": "settings-topic-science"},
+            {"component": "TopicChip", "handle": "settings-topic-sports"}
+          ]},
+          {"component": "SaveButton", "handle": "settings-save"},
+          {"component": "Toast", "handle": "settings-toast-success"},
+          {"component": "LogoutButton", "handle": "settings-logout"}
+        ]
+      }
+    ]
+  }
+}

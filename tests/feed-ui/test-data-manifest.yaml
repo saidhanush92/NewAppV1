@@ -1,0 +1,305 @@
+schema_version: 1
+module: feed-ui
+fixtures:
+  - id: fr-feed-1-initial-render
+    ac_id: FR-FEED-1
+    class: positive
+    description: SwipeDeck renders first card from initialFeed prop on mount
+
+  - id: ac-22-btn-save-calls-save
+    ac_id: AC-22
+    class: positive
+    description: btn-save click triggers save(userId, articleId) server action
+
+  - id: ac-22-btn-dismiss-calls-dismiss
+    ac_id: AC-22
+    class: positive
+    description: btn-dismiss click triggers dismiss(userId, articleId) server action
+
+  - id: ac-23-saved-card-removed-from-deck
+    ac_id: AC-23
+    class: positive
+    description: Card is removed from deck after save action advances the deck
+
+  - id: ac-24-save-advances-deck
+    ac_id: AC-24
+    class: positive
+    description: Save action resolves and advances deck to next card
+
+  - id: ac-25-dismiss-shows-undo-toast
+    ac_id: AC-25
+    class: positive
+    description: DismissUndoToast with btn-undo-dismiss appears after dismiss
+
+  - id: ac-25-undo-within-grace-window
+    ac_id: AC-25
+    class: positive
+    description: Clicking btn-undo-dismiss within 5s calls undoDismissWithinGrace
+
+  - id: ac-25-toast-disappears-after-5s
+    ac_id: AC-25
+    class: edge
+    description: DismissUndoToast hides automatically after 5 second grace period
+
+  - id: ac-26-btn-open-navigates
+    ac_id: AC-26
+    class: positive
+    description: btn-open click calls router.push with /article/[id]
+
+  - id: ac-26-card-tap-navigates
+    ac_id: AC-26
+    class: positive
+    description: Clicking feed-card body also navigates to article detail route
+
+  - id: ac-27-card-headline
+    ac_id: AC-27
+    class: positive
+    description: FeedCard renders card-headline with article title text
+
+  - id: ac-27-card-summary
+    ac_id: AC-27
+    class: positive
+    description: FeedCard renders card-summary with bodyExcerpt content
+
+  - id: ac-27-card-topic
+    ac_id: AC-27
+    class: positive
+    description: FeedCard renders card-topic with topic label
+
+  - id: ac-27-source-chain
+    ac_id: AC-27
+    class: positive
+    description: FeedCard renders source-chain with primary and additional sources
+
+  - id: ac-27-card-timestamp
+    ac_id: AC-27
+    class: positive
+    description: FeedCard renders card-timestamp with non-empty published date
+
+  - id: ac-27-summary-fallback
+    ac_id: AC-27
+    class: edge
+    description: FeedCard falls back to AI summary when bodyExcerpt is empty
+
+  - id: ac-28-deck-card-count
+    ac_id: AC-28
+    class: positive
+    description: SwipeDeck with 10 cards shows deck-card-count of 10
+
+  - id: ac-29-empty-state-renders
+    ac_id: AC-29
+    class: positive
+    description: feed-empty-state renders when items is empty and nextCursor is null
+
+  - id: ac-29-empty-broaden-cta
+    ac_id: AC-29
+    class: positive
+    description: empty-broaden-cta button present inside feed-empty-state
+
+  - id: ac-analytics-1-rage-dismiss-event
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: Three rapid dismissals within 5s emit feed:rage-dismiss CustomEvent with articleId and deltaMs
+
+  - id: ac-18-canonical-articles-rendered
+    ac_id: AC-18
+    class: positive
+    description: Articles with dedupStatus=canonical are rendered without UI filtering
+
+  - id: prefetch-trigger-positive
+    ac_id: FR-FEED-1
+    class: positive
+    description: onPrefetchNeeded called and feed:prefetch-needed dispatched when cards drop below 3 with non-null nextCursor
+
+  - id: prefetch-trigger-no-cursor
+    ac_id: FR-FEED-1
+    class: negative
+    description: onPrefetchNeeded not called when nextCursor is null
+
+  - id: onboarding-overlay-shown-first-visit
+    ac_id: AC-22
+    class: positive
+    description: onboarding-gesture-overlay renders on firstVisit=true with completed onboarding and no localStorage flag
+
+  - id: onboarding-overlay-dismissed-on-click
+    ac_id: AC-22
+    class: positive
+    description: Clicking overlay dismisses it and writes feedUi.gestureOverlayShown to localStorage
+
+  - id: onboarding-overlay-suppressed-by-flag
+    ac_id: AC-22
+    class: negative
+    description: Overlay not rendered when feedUi.gestureOverlayShown is already set in localStorage
+
+  - id: onboarding-overlay-suppressed-not-first-visit
+    ac_id: AC-22
+    class: negative
+    description: Overlay not rendered when firstVisit is false
+
+  - id: ac-onboard-complete-banner-shown
+    ac_id: AC-ONBOARD-COMPLETE
+    class: positive
+    description: onboarding-banner renders when onboardingComplete is false
+
+  - id: ac-onboard-complete-banner-dismissed-on-swipe
+    ac_id: AC-ONBOARD-COMPLETE
+    class: positive
+    description: Banner disappears after one swipe when onboardingComplete is false
+
+  - id: ac-28-prefetch-retry-banner-shown
+    ac_id: AC-28
+    class: positive
+    description: prefetch-retry-banner appears when prefetch callback rejects
+
+  - id: ac-28-prefetch-auto-retry-2s
+    ac_id: AC-28
+    class: positive
+    description: Auto-retry fires after 2 seconds on prefetch failure
+
+  - id: ac-28-prefetch-manual-retry-copy
+    ac_id: AC-28
+    class: positive
+    description: "Connection issue" message appears on second prefetch rejection
+
+  - id: ac-29-exhausted-deck-caught-up
+    ac_id: AC-29
+    class: positive
+    description: feed-all-caught-up renders when all articles in 7 days are swiped
+
+  - id: ac-analytics-1-rage-dismiss-exact-count
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: Exactly one feed:rage-dismiss event emitted on 3 dismissals within 5s
+
+  - id: ac-analytics-1-rage-dismiss-spaced-no-event
+    ac_id: AC-ANALYTICS-1
+    class: negative
+    description: No rage-dismiss event when dismissals are more than 5s apart
+
+  - id: ac-onboard-swipe-3s-auto-dismiss
+    ac_id: AC-ONBOARD-COMPLETE
+    class: positive
+    description: Onboarding overlay auto-dismisses after 3 seconds
+
+  - id: prefetch-boundary-no-call-when-gte3
+    ac_id: FR-FEED-1
+    class: negative
+    description: onPrefetchNeeded not called when remaining cards >= 3
+
+  - id: prefetch-boundary-exact-count
+    ac_id: FR-FEED-1
+    class: positive
+    description: Exactly one feed:prefetch-needed event when cards drop below 3
+
+  - id: ac-25-dismiss-grace-window-expiry-or-swipe
+    ac_id: AC-25
+    class: positive
+    description: dismiss prop called when grace window expires or next card swiped
+
+  - id: feed-card-empty-state-no-crash
+    ac_id: AC-27
+    class: edge
+    description: FeedCard renders without crash when summaryFailed=true and summary=null
+
+  - id: ac-27-timestamp-relative-format
+    ac_id: AC-27
+    class: positive
+    description: card-timestamp displays relative time format (e.g., "3 h ago")
+
+  - id: ac-onboard-swipe-3-condition-gate
+    ac_id: AC-ONBOARD-COMPLETE
+    class: negative
+    description: Overlay suppressed when firstVisit=true but onboardingComplete=false
+
+  # ── AC-V3 keyboard navigation (F-6) ─────────────────────────────────────────
+  - id: ac-v3-arrowleft-dismisses-card
+    ac_id: AC-V3
+    class: positive
+    description: ArrowLeft key on focused swipe-deck dismisses the top card (deck-card-count decrements)
+    path: tests/feed-ui/keyboard-navigation.unit.test.tsx
+
+  - id: ac-v3-arrowleft-shows-undo-toast
+    ac_id: AC-V3
+    class: positive
+    description: ArrowLeft dismiss shows btn-undo-dismiss toast immediately
+    path: tests/feed-ui/keyboard-navigation.unit.test.tsx
+
+  - id: ac-v3-arrowright-saves-card
+    ac_id: AC-V3
+    class: positive
+    description: ArrowRight key on focused swipe-deck saves the top card (deck-card-count decrements)
+    path: tests/feed-ui/keyboard-navigation.unit.test.tsx
+
+  - id: ac-v3-arrowright-no-undo-toast
+    ac_id: AC-V3
+    class: negative
+    description: ArrowRight save does NOT show btn-undo-dismiss toast
+    path: tests/feed-ui/keyboard-navigation.unit.test.tsx
+
+  - id: ac-v3-tab-order-card-save-dismiss-open
+    ac_id: AC-V3
+    class: positive
+    description: Tab order follows feed-card → btn-save → btn-dismiss → btn-open sequence
+    path: tests/feed-ui/keyboard-navigation.unit.test.tsx
+
+  - id: ac-v3-enter-on-card-opens-detail
+    ac_id: AC-V3
+    class: positive
+    description: Enter key on focused feed-card calls router.push with /article/:id
+    path: tests/feed-ui/keyboard-navigation.unit.test.tsx
+
+  - id: ac-v3-space-on-card-opens-detail
+    ac_id: AC-V3
+    class: positive
+    description: Space key on focused feed-card calls router.push with /article/:id
+    path: tests/feed-ui/keyboard-navigation.unit.test.tsx
+
+  - id: ac-v3-enter-on-btn-open-navigates
+    ac_id: AC-V3
+    class: positive
+    description: Enter key on focused btn-open calls router.push with /article/:id
+    path: tests/feed-ui/keyboard-navigation.unit.test.tsx
+
+  # ── AC-FEED-DISMISS-UNDO (F-8) ───────────────────────────────────────────────
+  - id: ac-feed-dismiss-undo-toast-appears
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: positive
+    description: btn-undo-dismiss appears immediately after dismiss
+    path: tests/feed-ui/undo-prefetch.unit.test.tsx
+
+  - id: ac-feed-dismiss-undo-toast-hides-after-5s
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: positive
+    description: btn-undo-dismiss disappears after 5000 ms grace window expires
+    path: tests/feed-ui/undo-prefetch.unit.test.tsx
+
+  - id: ac-feed-dismiss-undo-restores-card
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: positive
+    description: Clicking btn-undo-dismiss within grace window restores the dismissed card to the deck
+    path: tests/feed-ui/undo-prefetch.unit.test.tsx
+
+  - id: ac-feed-dismiss-undo-calls-server-action
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: positive
+    description: Clicking btn-undo-dismiss calls undoDismissWithinGrace server action with userId and articleId
+    path: tests/feed-ui/undo-prefetch.unit.test.tsx
+
+  - id: ac-feed-dismiss-undo-absent-before-dismiss
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: negative
+    description: btn-undo-dismiss is not present before any dismiss has occurred
+    path: tests/feed-ui/undo-prefetch.unit.test.tsx
+
+  # ── AC-TOPIC-FILTER-METRIC (F-9) ─────────────────────────────────────────────
+  - id: ac-topic-filter-metric-topic-in-event-detail
+    ac_id: AC-TOPIC-FILTER-METRIC
+    class: positive
+    description: feed:rage-dismiss CustomEvent detail includes topic field of the dismissed card
+    path: tests/feed-ui/analytics-events.unit.test.tsx
+
+  - id: ac-topic-filter-metric-per-topic-isolation
+    ac_id: AC-TOPIC-FILTER-METRIC
+    class: positive
+    description: rage-dismiss events for Technology topic are distinct from Politics topic events
+    path: tests/feed-ui/analytics-events.unit.test.tsx

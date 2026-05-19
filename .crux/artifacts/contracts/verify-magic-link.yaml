@@ -1,0 +1,20 @@
+id: contract://verify-magic-link
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [auth-magic-link]
+consumers: [auth-ui]
+shape:
+  request:
+    verifyMagicLink:
+      token: "string"
+  response:
+    verifyMagicLink:
+      session: "Session"
+errors:
+  - InvalidTokenError
+  - TokenExpiredError
+  - TokenAlreadyUsedError
+bindings:
+  typescript:
+    symbol: "@server/auth/magic-link#verifyMagicLink"

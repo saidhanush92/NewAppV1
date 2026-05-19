@@ -1,0 +1,18 @@
+id: contract://saved-list-page
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [saved-api]
+consumers: [saved-list-ui]
+shape:
+  request:
+    list:
+      cursor: "string | undefined"
+      limit: "number"
+  response:
+    list:
+      items: "SavedRow[]"
+      nextCursor: "string | null"
+bindings:
+  typescript:
+    symbol: "@server/api/saved#list"

@@ -1,0 +1,15 @@
+id: contract://saved-count
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [saved-api]
+consumers: [app-shell, settings-ui]
+shape:
+  request:
+    count: {}
+  response:
+    count:
+      total: "number"
+bindings:
+  typescript:
+    symbol: "@server/api/saved#count"

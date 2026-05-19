@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "groups_total": 7,
+  "groups_completed": 3,
+  "modules_green": ["design-tokens", "auth-session", "ingestion-newsapi", "dedup", "saved-store", "dismissed-store", "user-prefs", "saved-api", "routing", "feed-api", "app-shell", "feed-ui"],
+  "modules_blocked": [],
+  "modules_pending": ["rate-limiter", "email-delivery", "cost-monitor", "auth-magic-link", "ingestion-gdelt", "ingestion-rss", "summarizer", "ingestion-scheduler", "auth-ui", "onboarding-ui", "saved-list-ui", "article-detail-ui", "settings-ui"],
+  "modules_inflight": [],
+  "last_group_completed": "g7a-wave3",
+  "last_updated": "2026-05-18T10:21:00.000Z",
+  "session_id": "orchestrator-g7b-fanout",
+  "strategy": "single_builder_then_fanout",
+  "g7b_groups": {
+    "g7b_group_1": {
+      "modules": ["rate-limiter", "email-delivery", "cost-monitor", "ingestion-gdelt", "ingestion-rss", "onboarding-ui", "saved-list-ui", "article-detail-ui", "settings-ui"],
+      "status": "inflight",
+      "note": "email-delivery: secrets dir permission-denied; will attempt pipeline and BLOCK at live-integration step if creds absent"
+    },
+    "g7b_group_2": {
+      "modules": ["summarizer", "auth-magic-link"],
+      "status": "pending",
+      "note": "summarizer: ANTHROPIC_API_KEY confirmed set in env; auth-magic-link: needs email-delivery GREEN first"
+    },
+    "g7b_group_3": {
+      "modules": ["ingestion-scheduler", "auth-ui"],
+      "status": "pending"
+    }
+  },
+  "blocker": null
+}

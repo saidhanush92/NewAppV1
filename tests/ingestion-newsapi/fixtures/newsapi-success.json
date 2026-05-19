@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "totalResults": 3,
+  "articles": [
+    {
+      "source": { "id": "techcrunch", "name": "TechCrunch" },
+      "author": "Jane Doe",
+      "title": "AI Startup Raises $500M in Series C",
+      "description": "A leading AI startup announced a massive funding round to expand its language model offerings.",
+      "url": "https://techcrunch.com/2026/05/17/ai-startup-raises-500m?utm_source=rss&utm_medium=feed",
+      "urlToImage": "https://techcrunch.com/images/ai-startup.jpg",
+      "publishedAt": "2026-05-17T08:00:00Z",
+      "content": "Full article content here..."
+    },
+    {
+      "source": { "id": "the-verge", "name": "The Verge" },
+      "author": "John Smith",
+      "title": "Google Releases New Search Algorithm Update",
+      "description": "Google has rolled out a significant update affecting search result rankings worldwide.",
+      "url": "https://www.theverge.com/2026/5/17/google-search-update?fbclid=abc123",
+      "urlToImage": "https://cdn.vox-cdn.com/google-search.jpg",
+      "publishedAt": "2026-05-17T09:30:00Z",
+      "content": "Google's latest algorithm update..."
+    },
+    {
+      "source": { "id": "wired", "name": "Wired" },
+      "author": "Alice Chen",
+      "title": "The Future of Quantum Computing in 2026",
+      "description": "Quantum computing breakthroughs are accelerating faster than expected.",
+      "url": "https://www.wired.com/story/quantum-computing-future-2026/",
+      "urlToImage": "https://www.wired.com/images/quantum.jpg",
+      "publishedAt": "2026-05-17T07:15:00Z",
+      "content": "Quantum computing in 2026..."
+    }
+  ]
+}

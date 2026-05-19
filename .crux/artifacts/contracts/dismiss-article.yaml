@@ -1,0 +1,19 @@
+id: contract://dismiss-article
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [dismissed-store]
+consumers: [feed-ui, article-detail-ui]
+shape:
+  request:
+    dismiss:
+      articleId: "string"
+      gracePeriodSec: "number"
+  response:
+    dismiss:
+      ok: "boolean"
+errors:
+  - AlreadyDismissedError
+bindings:
+  typescript:
+    symbol: "@server/stores/dismissed#dismiss"

@@ -1,0 +1,126 @@
+schema_version: 1
+module: summarizer
+fixtures:
+  # AC-19: 3-bullet summary production
+  - id: three-bullet-summary-positive
+    ac_id: AC-19
+    class: positive
+    description: Claude returns a 3-bullet summary; result.summary contains exactly 3 dash-prefixed lines
+    path: tests/summarizer/summarize-article.unit.test.ts
+
+  - id: three-bullet-summary-bullet-count
+    ac_id: AC-19
+    class: positive
+    description: Each line of the returned summary starts with "-", verifying bullet format
+    path: tests/summarizer/summarize-article.unit.test.ts
+
+  - id: summary-persisted-to-articles-table
+    ac_id: AC-19
+    class: positive
+    description: UPDATE articles SET summary is issued with the article ID as WHERE parameter
+    path: tests/summarizer/summarize-article.unit.test.ts
+
+  - id: summary-article-not-found
+    ac_id: AC-19
+    class: negative
+    description: Rejects with a descriptive error (including articleId) when no article row is found in pg
+    path: tests/summarizer/summarize-article.unit.test.ts
+
+  # AC-20: retry with exponential backoff, max 3 attempts
+  - id: retry-succeeds-first-attempt
+    ac_id: AC-20
+    class: positive
+    description: retryWithBackoff returns result immediately when op succeeds on first call
+    path: tests/summarizer/retry-policy.unit.test.ts
+
+  - id: retry-succeeds-second-attempt
+    ac_id: AC-20
+    class: positive
+    description: retryWithBackoff retries once after transient error and returns result on second attempt
+    path: tests/summarizer/retry-policy.unit.test.ts
+
+  - id: retry-exhausted-after-3-attempts
+    ac_id: AC-20
+    class: negative
+    description: retryWithBackoff throws SummarizerRetryExhausted after exactly 3 consecutive failures
+    path: tests/summarizer/retry-policy.unit.test.ts
+
+  - id: retry-no-4th-attempt
+    ac_id: AC-20
+    class: negative
+    description: Op is called at most 3 times — the 4th attempt is never made
+    path: tests/summarizer/retry-policy.unit.test.ts
+
+  - id: retry-delay-applied
+    ac_id: AC-20
+    class: positive
+    description: Second attempt occurs after a measurable delay (exponential backoff fires)
+    path: tests/summarizer/retry-policy.unit.test.ts
+
+  - id: retry-preserves-last-error-message
+    ac_id: AC-20
+    class: negative
+    description: SummarizerRetryExhausted message contains the underlying error text
+    path: tests/summarizer/retry-policy.unit.test.ts
+
+  - id: retry-does-not-retry-permanent-errors
+    ac_id: AC-20
+    class: negative
+    description: SummarizerClaudeError (non-transient) propagates without retrying
+    path: tests/summarizer/retry-policy.unit.test.ts
+
+  - id: summarize-article-retries-two-transient-succeeds-third
+    ac_id: AC-20
+    class: positive
+    description: summarizeArticle succeeds on 3rd attempt after two transient overloaded_error failures
+    path: tests/summarizer/retry-policy.unit.test.ts
+
+  - id: summarize-article-exhausts-3-transient-throws
+    ac_id: AC-20
+    class: negative
+    description: summarizeArticle throws SummarizerRetryExhausted after 3 consecutive Claude failures
+    path: tests/summarizer/retry-policy.unit.test.ts
+
+  # AC-21: cost-monitor budget gate
+  - id: cost-cap-hit-throws-SummarizerCostCapHit
+    ac_id: AC-21
+    class: negative
+    description: When checkBudget returns capped=true, summarizeArticle throws SummarizerCostCapHit without calling Claude
+    path: tests/summarizer/summarize-article.unit.test.ts
+
+  - id: cost-cap-hit-budget-checked-first
+    ac_id: AC-21
+    class: positive
+    description: checkBudget is always called before any Claude invocation (budget gate is first)
+    path: tests/summarizer/summarize-article.unit.test.ts
+
+  - id: cost-cap-hit-no-db-write
+    ac_id: AC-21
+    class: negative
+    description: No UPDATE articles SET summary is issued when budget is capped
+    path: tests/summarizer/summarize-article.unit.test.ts
+
+  - id: cost-not-capped-proceeds-normally
+    ac_id: AC-21
+    class: positive
+    description: When capped=false, summarizeArticle proceeds and returns a valid summary
+    path: tests/summarizer/summarize-article.unit.test.ts
+
+  # FR-SUM-1: recordSpend called after success; summary persisted
+  - id: record-spend-called-on-success
+    ac_id: FR-SUM-1
+    class: positive
+    description: recordSpend is called once with positive usd and articlesSummarized=1 after successful summarization
+    path: tests/summarizer/summarize-article.unit.test.ts
+
+  - id: record-spend-date-utc-format
+    ac_id: FR-SUM-1
+    class: positive
+    description: The dateUtc argument to recordSpend matches YYYY-MM-DD ISO date format
+    path: tests/summarizer/summarize-article.unit.test.ts
+
+  - id: record-spend-not-called-on-claude-error
+    ac_id: FR-SUM-1
+    class: negative
+    description: recordSpend is NOT called when Claude errors exhaust all retry attempts
+    path: tests/summarizer/summarize-article.unit.test.ts

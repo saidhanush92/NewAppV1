@@ -1,0 +1,175 @@
+schema_version: 1
+module: saved-api
+fixtures:
+  # AC-24 — Right-swipe saves the article
+  - id: ac24-save-first-time
+    ac_id: AC-24
+    class: positive
+    description: save() resolves without error when the article has not been saved before
+
+  - id: ac24-save-visible-in-list
+    ac_id: AC-24
+    class: positive
+    description: save() causes the article to appear in the user's saved list immediately
+
+  - id: ac24-save-duplicate-rejects
+    ac_id: AC-24
+    class: negative
+    description: save() for an already-saved article throws AlreadySavedError
+
+  - id: ac24-save-user-scoped
+    ac_id: AC-24
+    class: positive
+    description: save() is scoped per user — user A's save does not appear in user B's list
+
+  - id: ac24-save-timestamp-within-window
+    ac_id: AC-24
+    class: positive
+    description: save() records saved_at within 5 seconds of current time
+
+  # AC-30 — Saved list shows all right-swiped articles newest-first
+  - id: ac30-list-all-articles
+    ac_id: AC-30
+    class: positive
+    description: list() returns all saved articles when fewer than the page limit exist
+
+  - id: ac30-list-newest-first-order
+    ac_id: AC-30
+    class: positive
+    description: list() returns items ordered by saved_at DESC (newest-first)
+
+  - id: ac30-list-empty-user
+    ac_id: AC-30
+    class: edge
+    description: list() returns empty items array and null nextCursor when user has no saved articles
+
+  - id: ac30-list-item-shape
+    ac_id: AC-30
+    class: positive
+    description: list() items each expose articleId and a parseable savedAt ISO timestamp string
+
+  # AC-31 — Removing from Saved is un-save (re-eligible for feed)
+  - id: ac31-unsave-removes-from-list
+    ac_id: AC-31
+    class: positive
+    description: unsave() causes the article to disappear from the user's saved list
+
+  - id: ac31-unsave-idempotent
+    ac_id: AC-31
+    class: edge
+    description: unsave() is idempotent — calling it on a non-saved article does not throw
+
+  - id: ac31-unsave-user-isolation
+    ac_id: AC-31
+    class: positive
+    description: unsave() does not affect a different user's saved copy of the same article
+
+  - id: ac31-unsave-decrements-count
+    ac_id: AC-31
+    class: positive
+    description: after unsave() the count() value decrements by 1
+
+  # AC-32 — Tapping a Saved row opens article detail
+  - id: ac32-list-articleid-fidelity-single
+    ac_id: AC-32
+    class: positive
+    description: each item in list() has an articleId matching the exact value used to save
+
+  - id: ac32-list-articleid-fidelity-multiple
+    ac_id: AC-32
+    class: positive
+    description: list() preserves all articleIds verbatim across multiple saved items
+
+  # AC-35 — Settings shows email, saved-count, and editable topics
+  - id: ac35-count-zero-articles
+    ac_id: AC-35
+    class: edge
+    description: count() returns 0 when the user has no saved articles
+
+  - id: ac35-count-exact-value
+    ac_id: AC-35
+    class: positive
+    description: count() returns the exact number of articles the user has saved
+
+  - id: ac35-count-increments-on-save
+    ac_id: AC-35
+    class: positive
+    description: count() increments by 1 each time save() is called with a new article
+
+  - id: ac35-count-decrements-on-unsave
+    ac_id: AC-35
+    class: positive
+    description: count() decrements by 1 after unsave() removes an article
+
+  # AC-SAVED-PAGE — Saved list is virtualized with pagination
+  - id: ac-saved-page-first-page-capped
+    ac_id: AC-SAVED-PAGE
+    class: positive
+    description: list() with limit=20 and no cursor returns at most 20 items when 25 exist
+
+  - id: ac-saved-page-cursor-non-null
+    ac_id: AC-SAVED-PAGE
+    class: positive
+    description: list() returns a non-null nextCursor when more items exist beyond the page
+
+  - id: ac-saved-page-last-page-null-cursor
+    ac_id: AC-SAVED-PAGE
+    class: positive
+    description: list() with a cursor returns remaining items and null nextCursor on the last page
+
+  - id: ac-saved-page-full-pagination-no-duplicates
+    ac_id: AC-SAVED-PAGE
+    class: positive
+    description: paginating through all pages yields the complete set with no duplicates
+
+  # FR-SAVED-1 — Public API completeness + auth guard
+  - id: fr-saved-1-require-session-valid
+    ac_id: FR-SAVED-1
+    class: positive
+    description: requireSessionUserId returns the userId for a valid active session cookie
+
+  - id: fr-saved-1-require-session-empty-cookie
+    ac_id: FR-SAVED-1
+    class: negative
+    description: requireSessionUserId throws UnauthorizedSavedAccess for an empty string cookie
+
+  - id: fr-saved-1-require-session-unknown-token
+    ac_id: FR-SAVED-1
+    class: negative
+    description: requireSessionUserId throws UnauthorizedSavedAccess for an unknown cookie token
+
+  - id: fr-saved-1-require-session-garbage-token
+    ac_id: FR-SAVED-1
+    class: negative
+    description: requireSessionUserId throws UnauthorizedSavedAccess for a garbage (non-UUID) string
+
+  - id: fr-saved-1-unauthorized-error-shape
+    ac_id: FR-SAVED-1
+    class: positive
+    description: UnauthorizedSavedAccess has statusHint 401 and code UNAUTHORIZED_SAVED_ACCESS
+
+  - id: fr-saved-1-to-saved-page-no-cursor
+    ac_id: FR-SAVED-1
+    class: positive
+    description: toSavedPage with no cursor returns items with null nextCursor
+
+  - id: fr-saved-1-to-saved-page-with-cursor
+    ac_id: FR-SAVED-1
+    class: positive
+    description: toSavedPage with a cursor string propagates it to nextCursor
+
+  - id: fr-saved-1-to-saved-page-empty-rows
+    ac_id: FR-SAVED-1
+    class: edge
+    description: toSavedPage with empty rows returns empty items and null nextCursor
+
+  - id: fr-saved-1-to-saved-page-preserves-saved-at
+    ac_id: FR-SAVED-1
+    class: positive
+    description: toSavedPage preserves the savedAt value from each row verbatim
+
+  # Vertical slice — AC-24 + AC-30 + AC-31 + AC-35
+  - id: vertical-slice-save-list-unsave-lifecycle
+    ac_id: AC-24
+    class: positive
+    description: full save → list → unsave → verify-removed end-to-end lifecycle

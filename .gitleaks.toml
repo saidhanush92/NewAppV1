@@ -1,0 +1,41 @@
+# Gitleaks configuration — NewsApp
+# Secrets pattern: env-var-only (architecture.rules.yaml §secrets)
+# This config is used in CI only (D-4 assumption).
+
+title = "newsapp-gitleaks"
+
+[extend]
+# Use the default gitleaks ruleset as base
+useDefault = true
+
+[[rules]]
+id = "anthropic-api-key"
+description = "Anthropic API key"
+regex = '''sk-ant-[a-zA-Z0-9\-_]{20,}'''
+tags = ["anthropic", "ai", "secret"]
+
+[[rules]]
+id = "newsapi-key"
+description = "NewsAPI key (32 hex chars)"
+regex = '''(?i)newsapi[_\-]?key\s*[=:]\s*[a-f0-9]{32}'''
+tags = ["newsapi", "secret"]
+
+[[rules]]
+id = "resend-api-key"
+description = "Resend API key"
+regex = '''re_[a-zA-Z0-9]{20,}'''
+tags = ["resend", "email", "secret"]
+
+[allowlist]
+description = "Allowlist for safe files"
+paths = [
+  ".env.example",
+  ".gitleaks.toml",
+]
+regexes = [
+  # Placeholder values in .env.example
+  "change_me_to_",
+  "your_newsapi_key_here",
+  "sk-ant-\\.\\.\\.",
+  "re_\\.\\.\\.",
+]

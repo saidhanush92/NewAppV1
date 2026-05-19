@@ -1,0 +1,19 @@
+id: contract://cost-check
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [cost-monitor]
+consumers: [ingestion-scheduler, summarizer]
+shape:
+  request:
+    checkBudget:
+      dateUtc: "string"
+  response:
+    checkBudget:
+      usd: "number"
+      capped: "boolean"
+errors:
+  - CostCapExceeded
+bindings:
+  typescript:
+    symbol: "@server/cost-monitor#checkBudget"

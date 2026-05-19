@@ -1,0 +1,20 @@
+id: contract://send-operator-alert
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [email-delivery]
+consumers: [ingestion-scheduler]
+shape:
+  request:
+    sendAlert:
+      to: "string"
+      subject: "string"
+      body: "string"
+  response:
+    sendAlert:
+      receipt: "DeliveryReceipt"
+errors:
+  - EmailDeliveryFailed
+bindings:
+  typescript:
+    symbol: "@server/lib/email#sendAlert"

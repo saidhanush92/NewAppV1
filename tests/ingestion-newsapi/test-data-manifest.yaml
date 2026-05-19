@@ -1,0 +1,244 @@
+schema_version: 1
+module: ingestion-newsapi
+fixtures:
+  # ── Positive fixtures ────────────────────────────────────────────────────────
+
+  - id: fetch-batch-happy-path-returns-array
+    ac_id: AC-10
+    class: positive
+    description: fetchBatch with mocked 200 returns non-empty items array
+
+  - id: fetch-batch-happy-path-article-fields
+    ac_id: AC-11
+    class: positive
+    description: Each returned article in items contains url, title, source, publishedAt, rawSource='newsapi'
+
+  - id: fetch-batch-passes-since-timestamp
+    ac_id: AC-10
+    class: positive
+    description: fetchBatch encodes the since Date as a from param in the outbound request URL
+
+  - id: normalize-maps-url
+    ac_id: AC-11
+    class: positive
+    description: normalize maps article.url to NormalizedArticle.url
+
+  - id: normalize-maps-title
+    ac_id: AC-11
+    class: positive
+    description: normalize maps article.title to NormalizedArticle.title
+
+  - id: normalize-maps-description-to-summary
+    ac_id: AC-11
+    class: positive
+    description: normalize maps article.description to optional summary field
+
+  - id: normalize-maps-source-host
+    ac_id: AC-11
+    class: positive
+    description: normalize extracts lowercased hostname from url as source field
+
+  - id: normalize-maps-publishedat-to-date
+    ac_id: AC-11
+    class: positive
+    description: normalize converts publishedAt ISO string to a Date instance
+
+  - id: normalize-sets-raw-source-newsapi
+    ac_id: AC-11
+    class: positive
+    description: normalize sets rawSource='newsapi' on every article
+
+  - id: normalize-strips-utm-source
+    ac_id: AC-11
+    class: positive
+    description: normalize removes utm_source from canonical URL
+
+  - id: normalize-strips-utm-medium
+    ac_id: AC-11
+    class: positive
+    description: normalize removes utm_medium from canonical URL, preserves non-tracking params
+
+  - id: normalize-strips-utm-campaign
+    ac_id: AC-11
+    class: positive
+    description: normalize removes utm_campaign from canonical URL
+
+  - id: normalize-strips-fbclid
+    ac_id: AC-11
+    class: positive
+    description: normalize removes fbclid from canonical URL
+
+  - id: normalize-strips-multiple-tracking-params
+    ac_id: AC-11
+    class: positive
+    description: normalize strips utm_source + utm_medium + fbclid simultaneously, preserves real params
+
+  - id: normalize-lowercases-host
+    ac_id: AC-11
+    class: positive
+    description: normalize lowercases the hostname of the canonical URL
+
+  - id: fetch-batch-single-http-request-per-call
+    ac_id: AC-15
+    class: positive
+    description: fetchBatch issues exactly 1 HTTP request per call (free-tier budget preserved)
+
+  - id: fetch-batch-targets-newsapi-org
+    ac_id: AC-15
+    class: positive
+    description: fetchBatch targets newsapi.org domain confirming key usage is trackable
+
+  - id: quota-error-carries-should-alert-true
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: NewsApiQuotaExceeded thrown on 429 carries shouldAlert=true for operator alert
+
+  - id: quota-error-carries-daily-limit
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: NewsApiQuotaExceeded carries dailyLimit parsed from X-Api-Key-Limit response header
+
+  # ── Negative fixtures ────────────────────────────────────────────────────────
+
+  - id: fetch-batch-http-500-throws-news-api-http-error
+    ac_id: AC-10
+    class: negative
+    description: fetchBatch throws NewsApiHttpError when the API returns HTTP 500
+
+  - id: fetch-batch-http-500-preserves-status-code
+    ac_id: AC-10
+    class: negative
+    description: NewsApiHttpError.statusCode equals 500 when API returns 500
+
+  - id: fetch-batch-http-503-throws-news-api-http-error
+    ac_id: AC-10
+    class: negative
+    description: fetchBatch throws NewsApiHttpError with statusCode=503 on service unavailable
+
+  - id: fetch-batch-network-rejection-throws-news-api-http-error
+    ac_id: AC-10
+    class: negative
+    description: fetchBatch throws NewsApiHttpError when fetch() rejects with TypeError (network error)
+
+  - id: fetch-batch-network-rejection-preserves-cause
+    ac_id: AC-10
+    class: negative
+    description: NewsApiHttpError.cause equals the original TypeError when fetch() rejects
+
+  - id: fetch-batch-429-throws-quota-exceeded
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: fetchBatch throws NewsApiQuotaExceeded (not NewsApiHttpError) on HTTP 429
+
+  - id: fetch-batch-429-is-quota-not-generic-http-error
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: 429 response throws NewsApiQuotaExceeded specifically — not the generic NewsApiHttpError
+
+  - id: fetch-batch-schema-mismatch-missing-articles-array
+    ac_id: AC-11
+    class: negative
+    description: fetchBatch throws SchemaValidationFailed when response is missing the articles array
+    path: tests/ingestion-newsapi/fixtures/newsapi-schema-mismatch.json
+
+  - id: fetch-batch-schema-mismatch-json-parse-rejection
+    ac_id: AC-11
+    class: negative
+    description: fetchBatch throws SchemaValidationFailed when response.json() rejects with SyntaxError
+
+  - id: normalize-discards-null-url
+    ac_id: AC-13
+    class: negative
+    description: normalize discards article with null url — does not throw, returns remaining valid
+
+  - id: normalize-discards-null-title
+    ac_id: AC-13
+    class: negative
+    description: normalize discards article with null title — does not throw, returns remaining valid
+
+  - id: normalize-discards-empty-url
+    ac_id: AC-13
+    class: negative
+    description: normalize discards article with empty string url
+
+  - id: normalize-discards-empty-title
+    ac_id: AC-13
+    class: negative
+    description: normalize discards article with empty string title
+
+  - id: normalize-returns-empty-array-all-invalid
+    ac_id: AC-13
+    class: negative
+    description: normalize returns empty array when all articles are missing required fields
+
+  - id: normalize-discards-invalid-published-at-not-a-date
+    ac_id: AC-11
+    class: negative
+    description: normalize discards article where publishedAt='not-a-date' — filtered, not thrown
+
+  - id: normalize-discards-invalid-published-at-empty-string
+    ac_id: AC-11
+    class: negative
+    description: normalize discards article where publishedAt='' — filtered, not thrown
+
+  - id: normalize-discards-invalid-published-at-null
+    ac_id: AC-11
+    class: negative
+    description: normalize discards article where publishedAt=null — filtered, not thrown
+
+  # ── Edge fixtures ────────────────────────────────────────────────────────────
+
+  - id: fetch-batch-drops-stale-articles-and-counts-dropped-stale
+    ac_id: AC-12
+    class: edge
+    description: fetchBatch drops articles >7 days old; result.droppedStale equals count of dropped articles
+
+  - id: fetch-batch-partial-success-2-valid-1-bad
+    ac_id: AC-13
+    class: edge
+    description: fetchBatch with 2 valid + 1 null-url returns items of length 2 without throwing
+
+  - id: fetch-batch-empty-articles-array-no-throw
+    ac_id: AC-13
+    class: edge
+    description: fetchBatch 200 with totalResults=0 and articles=[] returns items=[], droppedStale=0, droppedInvalid=0
+
+  - id: fetch-batch-retry-after-header-surfaced
+    ac_id: AC-NEWSAPI-ALERT
+    class: edge
+    description: NewsApiQuotaExceeded.retryAfterSeconds=3600 when 429 response includes Retry-After=3600
+
+  - id: quota-hard-stop-at-95-percent
+    ac_id: AC-NEWSAPI-ALERT
+    class: edge
+    description: NewsApiQuotaExceeded.hardStop=true when API reports >=95% of daily quota used
+
+  - id: quota-soft-alert-at-80-percent
+    ac_id: AC-NEWSAPI-ALERT
+    class: edge
+    description: NewsApiQuotaExceeded.hardStop=false and shouldAlert=true at exactly 80% daily quota used
+
+  - id: normalize-no-trailing-question-mark-clean-url
+    ac_id: AC-11
+    class: edge
+    description: normalize does not append trailing ? to URL with no query params after tracking strip
+
+  - id: normalize-no-dangling-separator-all-tracking-params
+    ac_id: AC-11
+    class: edge
+    description: normalize strips all params when all are tracking params — no dangling ? or &
+
+  - id: normalize-empty-articles-array-no-throw
+    ac_id: AC-13
+    class: edge
+    description: normalize with empty articles array returns empty array without throwing
+
+  - id: normalize-summary-undefined-not-null
+    ac_id: AC-11
+    class: edge
+    description: normalize sets summary to undefined (not null) when description is absent
+
+  - id: normalize-preserves-path-casing
+    ac_id: AC-11
+    class: edge
+    description: normalize lowercases only the hostname — URL path casing is preserved

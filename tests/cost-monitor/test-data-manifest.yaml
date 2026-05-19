@@ -1,0 +1,268 @@
+schema_version: 1
+module: cost-monitor
+
+fixtures:
+  # ── AC-21: Daily spend row recorded with correct shape ─────────────────────
+
+  - id: ac21-record-spend-writes-row
+    ac_id: AC-21
+    class: positive
+    description: >
+      recordSpend writes a row to claude_spend_daily with the correct date,
+      total_usd, and articles_summarized fields.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac21-record-spend-accumulates-same-date
+    ac_id: AC-21
+    class: positive
+    description: >
+      Calling recordSpend twice on the same date accumulates total_usd and
+      articles_summarized rather than overwriting the existing row.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac21-record-spend-separate-dates
+    ac_id: AC-21
+    class: positive
+    description: >
+      recordSpend stores separate rows for different dates; each row carries
+      only that day's spend.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac21-rolling-30d-exceeds-30-warns-not-throws
+    ac_id: AC-21
+    class: positive
+    description: >
+      When the rolling 30-day total exceeds $30, a console.warn is emitted.
+      recordSpend does NOT throw — V1 spec treats this as a warning only.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac21-record-spend-no-throw-on-30d-breach
+    ac_id: AC-21
+    class: negative
+    description: >
+      recordSpend resolves (does not throw CostCapExceeded) even when the
+      rolling 30-day total exceeds $30; hard enforcement is not in V1.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac21-record-spend-resolves-void
+    ac_id: AC-21
+    class: positive
+    description: >
+      recordSpend returns a Promise that resolves to undefined (void) on success.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac21-record-spend-zero-articles
+    ac_id: AC-21
+    class: edge
+    description: >
+      recordSpend with articlesSummarized=0 is accepted without error; useful
+      for cost-only tracking runs where no articles were processed.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  # ── Input validation: recordSpend rejects invalid inputs ──────────────────────
+
+  - id: input-validation-negative-usd
+    ac_id: AC-21
+    class: negative
+    description: >
+      recordSpend throws when usd is negative; cost amounts must be non-negative.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: input-validation-nan-usd
+    ac_id: AC-21
+    class: negative
+    description: >
+      recordSpend throws when usd is NaN; cost amounts must be valid numbers.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: input-validation-negative-articles
+    ac_id: AC-21
+    class: negative
+    description: >
+      recordSpend throws when articlesSummarized is negative; article counts must
+      be non-negative integers.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: input-validation-malformed-date
+    ac_id: AC-21
+    class: negative
+    description: >
+      recordSpend throws when dateUtc is not a valid ISO date string; dates must
+      be in YYYY-MM-DD format.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac21-30d-total-warn-log-emitted
+    ac_id: AC-21
+    class: positive
+    description: >
+      After recording spend that makes the rolling 30-day total cross $30,
+      checkBudget confirms the warning was emitted and still returns the
+      correct daily usd for that day.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac21-daily-usd-not-30d-sum-in-check-budget
+    ac_id: AC-21
+    class: positive
+    description: >
+      checkBudget.usd reports only the current date's spend, not the rolling
+      30-day aggregate, so callers can distinguish daily vs monthly exposure.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  # ── AC-COST: checkBudget enforces $25 daily cap ────────────────────────────
+
+  - id: ac-cost-check-budget-below-cap
+    ac_id: AC-21
+    class: positive
+    description: >
+      checkBudget returns { usd: 10.00, capped: false } when today's recorded
+      spend is $10 — well below the $25 cap.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac-cost-check-budget-at-cap
+    ac_id: AC-21
+    class: negative
+    description: >
+      checkBudget returns capped=true when daily spend equals exactly $25
+      (the AC-COST threshold).
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac-cost-check-budget-above-cap
+    ac_id: AC-21
+    class: negative
+    description: >
+      checkBudget returns capped=true when daily spend exceeds $25.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac-cost-check-budget-no-spend
+    ac_id: AC-21
+    class: positive
+    description: >
+      checkBudget returns { usd: 0, capped: false } when no spend has been
+      recorded for the requested date.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac-cost-check-budget-intra-day-accumulation
+    ac_id: AC-21
+    class: negative
+    description: >
+      Two partial recordSpend calls that together cross $25 cause checkBudget
+      to return capped=true after both are recorded.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac-cost-check-budget-result-shape
+    ac_id: AC-21
+    class: positive
+    description: >
+      checkBudget result always has { usd: number, capped: boolean } regardless
+      of whether any spend has been recorded.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac-cost-cap-independent-per-date
+    ac_id: AC-21
+    class: positive
+    description: >
+      A capped yesterday does not affect today's capped status; each UTC date
+      has an independent daily budget.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  # ── AC-COST: midnight UTC daily reset ─────────────────────────────────────
+
+  - id: ac-cost-reset-new-date-fresh-budget
+    ac_id: AC-21
+    class: positive
+    description: >
+      Spend recorded on 2026-05-17 does not contribute to the 2026-05-18 daily
+      total; the UTC date boundary acts as the reset boundary.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac-cost-reset-cap-not-inherited
+    ac_id: AC-21
+    class: negative
+    description: >
+      A day that hit the $25 cap does not cause the following day to start
+      capped; checkBudget on the next date returns capped=false with usd=0.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  # ── AC-COST: event emissions ───────────────────────────────────────────────
+
+  - id: ac-cost-event-daily-cost-warning
+    ac_id: AC-21
+    class: positive
+    description: >
+      When recordSpend causes the daily total to reach $25, the module emits a
+      daily-cost-warning event carrying { usd, threshold }.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: ac-cost-event-daily-cost-hard-stop
+    ac_id: AC-21
+    class: negative
+    description: >
+      When recordSpend causes the daily total to exceed $25, the module emits a
+      daily-cost-hard-stop event carrying { usd }.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  # ── Selectors: cost.todayUsd, cost.rolling30dUsd, cost.capped ─────────────
+
+  - id: selector-today-usd
+    ac_id: AC-21
+    class: positive
+    description: >
+      getSelectors returns cost.todayUsd equal to the sum of all recordSpend
+      calls for today's date.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: selector-rolling-30d-usd
+    ac_id: AC-21
+    class: positive
+    description: >
+      getSelectors returns cost.rolling30dUsd that sums only the last 30 days;
+      spend on day 31 is excluded from the aggregate.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: selector-capped-true
+    ac_id: AC-21
+    class: negative
+    description: >
+      getSelectors returns cost.capped=true when today's spend has reached or
+      exceeded the $25 daily cap.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: selector-capped-false
+    ac_id: AC-21
+    class: positive
+    description: >
+      getSelectors returns cost.capped=false when today's spend is below the
+      $25 daily cap.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  # ── CostCapExceeded error class ────────────────────────────────────────────
+
+  - id: cost-cap-exceeded-constructible
+    ac_id: AC-21
+    class: positive
+    description: >
+      CostCapExceeded can be constructed with a usd amount and is an instance
+      of both CostCapExceeded and Error.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: cost-cap-exceeded-message
+    ac_id: AC-21
+    class: positive
+    description: >
+      CostCapExceeded.message contains a word related to cost, cap, budget, or spend.
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: cost-cap-exceeded-name
+    ac_id: AC-21
+    class: positive
+    description: >
+      CostCapExceeded.name equals the string "CostCapExceeded".
+    path: tests/cost-monitor/cost-monitor.test.ts
+
+  - id: cost-cap-exceeded-usd-field
+    ac_id: AC-21
+    class: positive
+    description: >
+      CostCapExceeded exposes a numeric usd field reflecting the spend amount
+      that triggered the cap.
+    path: tests/cost-monitor/cost-monitor.test.ts

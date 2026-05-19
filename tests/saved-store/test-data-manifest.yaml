@@ -1,0 +1,157 @@
+schema_version: 1
+module: saved-store
+fixtures:
+  # ── AC-24: save an article ───────────────────────────────────────────────
+
+  - id: save-article-appears-in-list
+    ac_id: AC-24
+    class: positive
+    description: save stores the article and it appears in listByUser
+
+  - id: save-persists-savedAt-timestamp
+    ac_id: AC-24
+    class: positive
+    description: save persists a savedAt timestamp approximately equal to wall-clock now, tightened to before lower bound
+
+  - id: save-duplicate-throws-already-saved-error
+    ac_id: AC-24
+    class: negative
+    description: saving the same article twice throws AlreadySavedError
+
+  - id: save-different-user-same-article-no-throw
+    ac_id: AC-24
+    class: positive
+    description: different users can each save the same article without conflict
+
+  - id: save-multiple-articles-all-appear
+    ac_id: AC-24
+    class: positive
+    description: saving multiple distinct articles for one user yields all in listByUser
+
+  # ── AC-30: unsave an article ─────────────────────────────────────────────
+
+  - id: unsave-removes-from-list
+    ac_id: AC-30
+    class: positive
+    description: unsave causes the article to no longer appear in listByUser
+
+  - id: unsave-decrements-count
+    ac_id: AC-30
+    class: positive
+    description: unsave reduces the count by exactly 1
+
+  - id: unsave-idempotent-no-throw
+    ac_id: AC-30
+    class: positive
+    description: calling unsave a second time on an already-unsaved article does not throw
+
+  - id: unsave-only-affects-target-user
+    ac_id: AC-30
+    class: positive
+    description: unsaving for userA leaves the same article saved for userB
+
+  - id: unsave-allows-resave
+    ac_id: AC-30
+    class: edge
+    description: after unsave the article can be re-saved without AlreadySavedError
+
+  # ── AC-31: listByUser cursor pagination ──────────────────────────────────
+
+  - id: list-returns-items-and-nextCursor-shape
+    ac_id: AC-31
+    class: positive
+    description: listByUser returns an object with items array and nextCursor field
+
+  - id: list-empty-when-no-saves
+    ac_id: AC-31
+    class: positive
+    description: listByUser returns empty items and null nextCursor when user has no saves
+
+  - id: list-limit-1-zero-saves
+    ac_id: AC-31
+    class: positive
+    description: listByUser with limit:1 returns empty items and null nextCursor when user has no saves
+
+  - id: list-respects-limit
+    ac_id: AC-31
+    class: positive
+    description: listByUser returns at most limit items per page
+
+  - id: list-nextCursor-non-null-when-more-items
+    ac_id: AC-31
+    class: positive
+    description: nextCursor is non-null when the total saved count exceeds the page limit
+
+  - id: list-nextCursor-null-when-fits-in-page
+    ac_id: AC-31
+    class: positive
+    description: nextCursor is null when all saves fit within a single page
+
+  - id: list-cursor-fetches-next-page-without-duplicates
+    ac_id: AC-31
+    class: positive
+    description: using nextCursor fetches the next page without duplicating items from the first page
+
+  - id: list-cursor-walks-to-exhaustion
+    ac_id: AC-31
+    class: positive
+    description: pagination cursor walk exhausts all pages correctly with final nextCursor===null
+
+  - id: list-scoped-to-user
+    ac_id: AC-31
+    class: positive
+    description: listByUser only returns articles saved by the requested user
+
+  # ── AC-35: getSavedIds + count aggregates ────────────────────────────────
+
+  - id: getSavedIds-returns-all-ids
+    ac_id: AC-35
+    class: positive
+    description: getSavedIds returns an array containing all article IDs saved by the user
+
+  - id: getSavedIds-empty-when-no-saves
+    ac_id: AC-35
+    class: positive
+    description: getSavedIds returns empty array when user has no saved articles
+
+  - id: getSavedIds-excludes-other-users
+    ac_id: AC-35
+    class: positive
+    description: getSavedIds does not include article IDs saved only by other users
+
+  - id: getSavedIds-isolation-overlapping-articles
+    ac_id: AC-35
+    class: positive
+    description: getSavedIds maintains per-user isolation when both users save overlapping articles
+
+  - id: count-zero-when-no-saves
+    ac_id: AC-35
+    class: positive
+    description: count returns 0 when the user has no saved articles
+
+  - id: count-exact-number-of-saves
+    ac_id: AC-35
+    class: positive
+    description: count returns the exact number of articles saved by the user
+
+  - id: count-decrements-after-unsave
+    ac_id: AC-35
+    class: positive
+    description: count reflects the correct total after save followed by unsave
+
+  - id: count-unaffected-by-other-users
+    ac_id: AC-35
+    class: positive
+    description: count for userA is unaffected by userB saving additional articles
+
+  - id: getSavedIds-length-matches-count
+    ac_id: AC-35
+    class: edge
+    description: getSavedIds.length and count return the same value for the same user
+
+  # ── Journey: full save/unsave cycle ──────────────────────────────────────
+
+  - id: journey-save-list-unsave-verify
+    ac_id: AC-24
+    class: positive
+    description: full journey — save two articles, verify count and list, unsave one, re-verify list and count

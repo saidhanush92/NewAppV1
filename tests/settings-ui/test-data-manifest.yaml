@@ -1,0 +1,168 @@
+schema_version: 1
+module: settings-ui
+fixtures:
+  # ── AC-35 ─────────────────────────────────────────────────────────────────
+
+  - id: ac-35-screen-settings-root-renders
+    ac_id: AC-35
+    class: positive
+    description: screen-settings root handle is present after SettingsScreen mounts
+
+  - id: ac-35-email-displayed
+    ac_id: AC-35
+    class: positive
+    description: settings-email shows the authenticated user's email address
+
+  - id: ac-35-saved-count-displayed
+    ac_id: AC-35
+    class: positive
+    description: settings-saved-count shows the integer count of saved articles
+
+  - id: ac-35-five-topic-chips-rendered
+    ac_id: AC-35
+    class: positive
+    description: All five topic chips (tech, business, world, science, sports) are rendered under settings-topics
+
+  - id: ac-35-selected-topics-aria-pressed-true
+    ac_id: AC-35
+    class: positive
+    description: Topic chips for user's selected topics have aria-pressed="true"; others have aria-pressed="false"
+
+  - id: ac-35-save-button-rendered
+    ac_id: AC-35
+    class: positive
+    description: settings-save button is rendered on the settings page
+
+  - id: ac-35-logout-button-rendered
+    ac_id: AC-35
+    class: positive
+    description: settings-logout button is rendered on the settings page
+
+  - id: ac-35-saved-count-zero
+    ac_id: AC-35
+    class: edge
+    description: settings-saved-count displays 0 when user has no saved articles
+
+  # ── AC-5 ──────────────────────────────────────────────────────────────────
+
+  - id: ac-5-logout-calls-server-action
+    ac_id: AC-5
+    class: positive
+    description: Clicking settings-logout invokes the logout server action once
+
+  - id: ac-5-logout-button-accessible-label
+    ac_id: AC-5
+    class: positive
+    description: settings-logout button has visible or aria text matching "log out" / "sign out"
+
+  # ── FR-SET-1 ──────────────────────────────────────────────────────────────
+
+  - id: fr-set-1-toggle-topic-on
+    ac_id: FR-SET-1
+    class: positive
+    description: Clicking an unselected topic chip sets its aria-pressed to true
+
+  - id: fr-set-1-toggle-topic-off
+    ac_id: FR-SET-1
+    class: positive
+    description: Clicking a selected topic chip (when >1 selected) sets its aria-pressed to false
+
+  - id: fr-set-1-save-calls-update-topics
+    ac_id: FR-SET-1
+    class: positive
+    description: Clicking settings-save calls updateTopics with the current draft topic selection
+
+  - id: fr-set-1-toast-shown-after-save
+    ac_id: FR-SET-1
+    class: positive
+    description: settings-toast-success becomes visible after a successful save
+
+  - id: fr-set-1-toast-absent-before-save
+    ac_id: FR-SET-1
+    class: negative
+    description: settings-toast-success is not present in the DOM before the user clicks save
+
+  # ── AC-36 ─────────────────────────────────────────────────────────────────
+
+  - id: ac-36-update-topics-exact-selection
+    ac_id: AC-36
+    class: positive
+    description: updateTopics is called with exactly the user's final toggled selection (no phantom topics)
+
+  - id: ac-36-on-saved-callback-receives-new-topics
+    ac_id: AC-36
+    class: positive
+    description: onSaved callback receives the new topic array after successful save
+
+  - id: ac-36-save-toast-confirms-update
+    ac_id: AC-36
+    class: positive
+    description: settings-toast-success visible after updateTopics resolves (confirms AC-36 save)
+
+  # ── AC-37 ─────────────────────────────────────────────────────────────────
+
+  - id: ac-37-last-topic-stays-selected
+    ac_id: AC-37
+    class: negative
+    description: Clicking the only remaining selected topic chip does not deselect it (invariant enforced)
+
+  - id: ac-37-inline-hint-on-last-topic-click
+    ac_id: AC-37
+    class: negative
+    description: An inline hint containing "Keep at least one topic" appears when attempting to deselect the last topic
+
+  - id: ac-37-save-button-stays-enabled
+    ac_id: AC-37
+    class: positive
+    description: settings-save button is not disabled/aria-disabled when exactly one topic is selected
+
+  - id: ac-37-two-topics-allows-deselect
+    ac_id: AC-37
+    class: positive
+    description: Deselecting one topic is allowed when two or more topics are selected
+
+  - id: ac-37-save-never-called-with-empty-array
+    ac_id: AC-37
+    class: negative
+    description: updateTopics is never invoked with an empty array regardless of interaction sequence
+
+  # ── AC-TOPIC-FILTER-METRIC ────────────────────────────────────────────────
+  # Note: module spec lists AC-TOPIC-FILTER-METRIC (must_cover_ac_ids maps
+  # the refine-prompt handle to this metric AC). Covered via RefineTopicsPrompt.
+
+  - id: ac-topic-filter-metric-banner-visible
+    ac_id: FR-SET-1
+    class: positive
+    description: refine-prompt handle is rendered when visible=true with high rage-dismiss rate
+
+  - id: ac-topic-filter-metric-banner-hidden-when-not-visible
+    ac_id: FR-SET-1
+    class: negative
+    description: refine-prompt is absent from DOM when visible=false
+
+  - id: ac-topic-filter-metric-banner-text
+    ac_id: FR-SET-1
+    class: positive
+    description: refine-prompt banner text contains a suggestion to refine interests or topics
+
+  - id: ac-topic-filter-metric-dismiss-callback
+    ac_id: FR-SET-1
+    class: positive
+    description: Clicking the dismiss control inside refine-prompt calls the onDismiss callback
+
+  # ── Journey — flow-8 ──────────────────────────────────────────────────────
+
+  - id: flow-8-complete-journey
+    ac_id: AC-36
+    class: positive
+    description: "flow-8 journey: settings renders → email visible → saved-count visible → toggle business → save → toast shown → updateTopics called with new selection"
+
+  - id: flow-8-save-enabled-initial-state
+    ac_id: AC-37
+    class: positive
+    description: settings-save button is enabled (not disabled) in the initial rendered state of flow-8
+
+  - id: flow-8-last-topic-invariant-in-journey
+    ac_id: AC-37
+    class: negative
+    description: "flow-8 invariant: deselecting the only selected topic does not empty the selection"

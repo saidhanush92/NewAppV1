@@ -1,0 +1,28 @@
+schema_version: 1
+module: design-tokens
+fixtures:
+  - id: all-tokens-have-values
+    ac_id: AC-V4
+    class: positive
+    description: Every public_api CSS custom property is declared with a non-empty value in tokens.css
+    path: tests/design-tokens/tokens.integration.test.ts
+
+  - id: tokens-scoped-in-root
+    ac_id: AC-V4
+    class: positive
+    description: All 17 public_api tokens appear inside the :root rule in tokens.css
+
+  - id: design-parity-mock-html
+    ac_id: AC-V4
+    class: positive
+    description: Every public_api token is referenced in design/mock.html confirming design-parity
+
+  - id: completeness-full-set
+    ac_id: AC-V4
+    class: positive
+    description: tokens.css contains all 17 public_api tokens and none are missing
+
+  - id: placeholder-value-negative
+    ac_id: AC-V4
+    class: negative
+    description: Token values must not be placeholder strings such as TODO or TBD

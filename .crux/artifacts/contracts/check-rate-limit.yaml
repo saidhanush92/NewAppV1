@@ -1,0 +1,21 @@
+id: contract://check-rate-limit
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [rate-limiter]
+consumers: [auth-magic-link, feed-api]
+shape:
+  request:
+    check:
+      key: "string"
+      limit: "number"
+      windowSec: "number"
+  response:
+    check:
+      allowed: "boolean"
+      retryAfterSec: "number | null"
+errors:
+  - RateLimitExceeded
+bindings:
+  typescript:
+    symbol: "@server/lib/rate-limiter#check"

@@ -1,0 +1,34 @@
+{
+  "articles": [
+    {
+      "url": "https://www.reuters.com/technology/ai-summit-2026-05-17/",
+      "url_mobile": "https://mobile.reuters.com/technology/ai-summit-2026-05-17/",
+      "title": "Global AI Summit Draws Record Attendance in 2026",
+      "seendate": "20260517T080000Z",
+      "socialimage": "https://www.reuters.com/images/ai-summit.jpg",
+      "domain": "reuters.com",
+      "language": "English",
+      "sourcecountry": "United States"
+    },
+    {
+      "url": "https://www.bbc.com/news/technology/quantum-leap-2026",
+      "url_mobile": "",
+      "title": "Scientists Achieve Quantum Computing Milestone",
+      "seendate": "20260517T093000Z",
+      "socialimage": "https://ichef.bbci.co.uk/news/quantum.jpg",
+      "domain": "bbc.com",
+      "language": "English",
+      "sourcecountry": "United Kingdom"
+    },
+    {
+      "url": "https://www.apnews.com/article/space-launch-success-2026",
+      "url_mobile": "",
+      "title": "Space Agency Launches New Climate Monitoring Satellite",
+      "seendate": "20260517T071500Z",
+      "socialimage": "",
+      "domain": "apnews.com",
+      "language": "English",
+      "sourcecountry": "United States"
+    }
+  ]
+}

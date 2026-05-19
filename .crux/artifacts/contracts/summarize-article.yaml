@@ -1,0 +1,21 @@
+id: contract://summarize-article
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [summarizer]
+consumers: [ingestion-scheduler]
+shape:
+  request:
+    summarizeArticle:
+      articleId: "string"
+  response:
+    summarizeArticle:
+      summary: "string"
+      tokensUsed: "number"
+errors:
+  - SummarizerRetryExhausted
+  - SummarizerCostCapHit
+  - SummarizerClaudeError
+bindings:
+  typescript:
+    symbol: "@server/summarizer#summarizeArticle"

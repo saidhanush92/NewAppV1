@@ -1,0 +1,19 @@
+id: contract://update-topics
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [user-prefs]
+consumers: [settings-ui]
+shape:
+  request:
+    setTopics:
+      userId: "string"
+      topics: "string[]"
+  response:
+    setTopics:
+      ok: "boolean"
+errors:
+  - ZeroTopicsError
+bindings:
+  typescript:
+    symbol: "@server/prefs#setTopics"

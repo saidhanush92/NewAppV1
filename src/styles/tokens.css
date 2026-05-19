@@ -1,0 +1,39 @@
+/**
+ * NewsApp design tokens — design-tokens library module
+ * Exports: --bg, --paper, --chip, --kbd-bg, --ink, --ink-2, --muted,
+ *          --rule, --rule-soft, --signal, --signal-ink, --charcoal,
+ *          --font-display, --font-body, --font-mono,
+ *          --shadow-card, --shadow-peek
+ * Source of truth: .crux/artifacts/interface-spec/tokens.css (Gate 4).
+ */
+
+:root {
+  /* Surfaces */
+  --bg: oklch(97% 0 0);
+  --paper: oklch(99% 0 0);
+  --chip: oklch(94% 0 0);
+  --kbd-bg: oklch(99% 0 0);
+
+  /* Text */
+  --ink: oklch(14% 0 0);
+  --ink-2: oklch(28% 0 0);
+  --muted: oklch(48% 0 0);
+
+  /* Borders */
+  --rule: oklch(86% 0 0);
+  --rule-soft: oklch(92% 0 0);
+
+  /* Accent */
+  --charcoal: oklch(32% 0 0);
+  --signal: oklch(52% 0.20 25);
+  --signal-ink: oklch(40% 0.18 25);
+
+  /* Typography */
+  --font-display: 'Newsreader', 'Iowan Old Style', Charter, Georgia, serif;
+  --font-body: 'Source Sans 3', ui-sans-serif, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  /* Shadows */
+  --shadow-card: 0 1px 0 oklch(0% 0 0 / 0.04), 0 10px 30px -12px oklch(0% 0 0 / 0.18), 0 2px 6px -2px oklch(0% 0 0 / 0.08);
+  --shadow-peek: 0 1px 0 oklch(0% 0 0 / 0.03), 0 6px 18px -10px oklch(0% 0 0 / 0.14);
+}

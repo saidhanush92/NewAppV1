@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Broadsheet — News Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: oklch(97% 0 0);
+    --paper: oklch(99% 0 0);
+    --ink: oklch(14% 0 0);
+    --ink-2: oklch(28% 0 0);
+    --muted: oklch(48% 0 0);
+    --rule: oklch(86% 0 0);
+    --rule-soft: oklch(92% 0 0);
+    --charcoal: oklch(32% 0 0);
+    --signal: oklch(52% 0.20 25);
+    --signal-ink: oklch(40% 0.18 25);
+    --chip: oklch(94% 0 0);
+    --kbd-bg: oklch(99% 0 0);
+    --shadow-card: 0 1px 0 oklch(0% 0 0 / 0.04), 0 10px 30px -12px oklch(0% 0 0 / 0.18), 0 2px 6px -2px oklch(0% 0 0 / 0.08);
+    --shadow-peek: 0 1px 0 oklch(0% 0 0 / 0.03), 0 6px 18px -10px oklch(0% 0 0 / 0.14);
+
+    --font-display: 'Newsreader', 'Iowan Old Style', Charter, Georgia, serif;
+    --font-body: 'Source Sans 3', ui-sans-serif, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{min-height:100vh;overflow-x:hidden}
+
+  /* Frame */
+  .app{
+    display:grid;
+    grid-template-columns: 200px minmax(0,1fr) 260px;
+    gap: 32px;
+    max-width: 1360px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 28px 28px 56px;
+  }
+
+  /* ============ LEFT RAIL ============ */
+  .rail{
+    position:sticky; top:28px; align-self:start;
+    height: calc(100vh - 56px);
+    display:flex; flex-direction:column;
+    border-right:1px solid var(--rule-soft);
+    padding-right:20px;
+  }
+  .brand{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size: 22px;
+    letter-spacing:-0.01em;
+    line-height:1;
+    display:flex; align-items:baseline; gap:8px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--rule);
+  }
+  .brand small{
+    font-family:var(--font-body);
+    font-size:10px; font-weight:600;
+    letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--muted);
+    border:1px solid var(--rule);
+    padding:2px 6px;
+    border-radius:2px;
+  }
+  .nav{display:flex;flex-direction:column;gap:2px;margin-top:20px}
+  .nav-item{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 10px; margin: 0 -10px;
+    border-radius:4px;
+    color:var(--ink-2);
+    cursor:pointer;
+    font-size: 14px; font-weight:500;
+    transition: background 140ms ease, color 140ms ease;
+  }
+  .nav-item:hover{background:oklch(0% 0 0 / 0.04); color:var(--ink)}
+  .nav-item[aria-current="page"]{
+    background:var(--ink); color:var(--paper);
+  }
+  .nav-item[aria-current="page"] .nav-count{color:oklch(100% 0 0 / 0.6); border-color:oklch(100% 0 0 / 0.2)}
+  .nav-label{display:flex;align-items:center;gap:10px}
+  .nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.6}
+  .nav-count{
+    font-family:var(--font-mono);
+    font-size:10px; font-variant-numeric: tabular-nums;
+    color:var(--muted);
+    border:1px solid var(--rule);
+    border-radius:2px;
+    padding:1px 5px;
+  }
+  .rail-spacer{flex:1}
+  .session{
+    border-top:1px solid var(--rule);
+    padding-top:14px;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .session-label{font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); font-weight:600}
+  .session-email{font-size:13px; color:var(--ink); font-weight:500; word-break:break-all}
+  .session-stats{margin-top:8px;display:flex;gap:14px;font-family:var(--font-mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .session-stats b{color:var(--ink); font-weight:600}
+
+  /* ============ MAIN ============ */
+  main{
+    display:flex; flex-direction:column;
+    min-width:0;
+  }
+  .masthead{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    padding-bottom:16px; border-bottom:1px solid var(--rule);
+  }
+  .masthead-date{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .masthead-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:32px;
+    letter-spacing:-0.02em;
+    line-height:1;
+    margin:0;
+  }
+  .masthead-meta{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    font-variant-numeric:tabular-nums;
+    display:flex; align-items:center; gap:10px;
+  }
+  .masthead-meta .dot{width:4px;height:4px;border-radius:50%;background:var(--signal)}
+
+  /* Stack stage */
+  .stage{
+    flex:1;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    padding: 36px 0 12px;
+    min-height: 660px;
+  }
+  .edge-glow{
+    position:absolute; top:36px; bottom:12px; width:80px;
+    pointer-events:none;
+    opacity:0; transition: opacity 180ms ease;
+    z-index:1;
+  }
+  .edge-glow.left{
+    left:-8px;
+    background: linear-gradient(to right, oklch(32% 0 0 / 0.18), transparent);
+  }
+  .edge-glow.right{
+    right:-8px;
+    background: linear-gradient(to left, oklch(52% 0.20 25 / 0.22), transparent);
+  }
+  .stage.glow-left .edge-glow.left{opacity:1}
+  .stage.glow-right .edge-glow.right{opacity:1}
+
+  .deck{
+    position:relative;
+    width:min(720px, 100%);
+    height:640px;
+  }
+  .card{
+    position:absolute; inset:0;
+    background:var(--paper);
+    border:1px solid var(--rule);
+    border-radius:6px;
+    padding:36px 38px 28px;
+    display:grid;
+    grid-template-rows: 40fr 45fr 15fr;
+    gap:22px;
+    box-shadow: var(--shadow-card);
+    transition: transform 260ms cubic-bezier(.2,.7,.2,1), opacity 220ms ease, box-shadow 220ms ease;
+    transform-origin: 50% 100%;
+    will-change: transform, opacity;
+  }
+  .card[data-pos="0"]{ z-index:5; transform: translateY(0) scale(1) rotate(0); }
+  .card[data-pos="1"]{ z-index:4; transform: translateY(10px) scale(0.975) rotate(-0.4deg); opacity:0.92; box-shadow:var(--shadow-peek)}
+  .card[data-pos="2"]{ z-index:3; transform: translateY(20px) scale(0.95) rotate(0.5deg); opacity:0.78; box-shadow:var(--shadow-peek)}
+  .card[data-pos="3"]{ z-index:2; transform: translateY(28px) scale(0.93) rotate(-0.3deg); opacity:0.55; box-shadow:none}
+  .card[data-pos="hidden"]{ z-index:1; transform: translateY(34px) scale(0.92); opacity:0; pointer-events:none}
+  .card[data-exit="left"]{ transform: translateX(-140%) rotate(-8deg); opacity:0; transition-duration: 320ms }
+  .card[data-exit="right"]{ transform: translateX(140%) rotate(8deg); opacity:0; transition-duration: 320ms }
+
+  /* Tier 1 — Headline */
+  .tier-head{
+    display:flex; flex-direction:column; gap:10px;
+    min-height:0;
+  }
+  .topic-row{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .kicker{
+    font-family:var(--font-body);
+    font-size:10px; font-weight:700;
+    letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .kicker .num{color:var(--ink); margin-right:8px}
+  .topic-tag{
+    font-family:var(--font-body);
+    font-size:10px; font-weight:600;
+    letter-spacing:0.16em; text-transform:uppercase;
+    padding:4px 8px;
+    border:1px solid var(--ink);
+    border-radius:2px;
+    color:var(--ink);
+    background:var(--paper);
+    white-space:nowrap;
+  }
+  .topic-tag[data-topic="Politics"]{ background:var(--ink); color:var(--paper); border-color:var(--ink) }
+  .topic-tag[data-topic="Markets"]{ border-color:var(--signal-ink); color:var(--signal-ink) }
+  .topic-tag[data-topic="Science"]{ border-style:dashed }
+  .topic-tag[data-topic="World"]{ background:oklch(94% 0 0); }
+
+  .headline{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    line-height:1.08;
+    letter-spacing:-0.015em;
+    color:var(--ink);
+    margin:0;
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    text-wrap: balance;
+  }
+
+  /* Tier 2 — Summary */
+  .summary{
+    font-family:var(--font-body);
+    font-size: 1rem;
+    line-height:1.55;
+    color:var(--ink-2);
+    margin:0;
+    background: color-mix(in oklch, var(--ink) 4%, var(--paper));
+    padding: 12px 16px;
+    border-radius: 3px;
+    overflow:hidden;
+    text-wrap: pretty;
+  }
+  .summary::before{
+    content:"AI SUMMARY";
+    display:block;
+    font-family:var(--font-body);
+    font-size:9px; font-weight:700;
+    letter-spacing:0.22em;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+
+  /* Tier 3 — Sources / meta */
+  .tier-meta{
+    display:flex; flex-direction:column; gap:10px;
+    padding-top:12px; border-top:1px solid var(--rule-soft);
+  }
+  .source-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .source-pill{
+    font-family:var(--font-body);
+    font-size:10px; font-weight:600;
+    letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--ink-2);
+    background:var(--chip);
+    border-radius:2px;
+    padding:3px 7px;
+    font-variant-numeric: tabular-nums;
+  }
+  .source-pill + .source-pill::before{
+    content:"→"; color:var(--muted); margin-right:6px; margin-left:-3px; font-weight:500;
+  }
+  .timestamp{
+    margin-left:auto;
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    font-variant-numeric:tabular-nums;
+  }
+  .kbd-row{
+    display:flex; align-items:center; gap:6px;
+    font-family:var(--font-body);
+    font-size:10px; font-weight:600;
+    letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .kbd{
+    font-family:var(--font-mono);
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:18px; height:18px; padding:0 5px;
+    border:1px solid var(--rule);
+    border-bottom-width:2px;
+    border-radius:3px;
+    background:var(--kbd-bg);
+    color:var(--ink);
+    font-size:10px; font-weight:500;
+    letter-spacing:0;
+    text-transform:none;
+  }
+  .kbd-row .sep{color:oklch(80% 0 0)}
+
+  /* Ghost button row */
+  .actions{
+    margin-top:18px;
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap:10px;
+  }
+  .ghost{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding:12px 8px;
+    border:1px solid var(--rule);
+    background:var(--paper);
+    border-radius:4px;
+    cursor:pointer;
+    font-family:var(--font-body);
+    font-size:11px; font-weight:600;
+    letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--ink-2);
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+  }
+  @media (max-width: 768px) {
+    .ghost{
+      min-height:44px;
+    }
+  }
+  .ghost:hover{transform:translateY(-1px)}
+  .ghost-glyph{
+    font-family:var(--font-display);
+    font-size:18px; font-weight:500;
+    line-height:1;
+  }
+  .ghost[data-action="dismiss"]:hover{border-color:var(--charcoal); color:var(--charcoal); background:oklch(94% 0 0)}
+  .ghost[data-action="open"]:hover{border-color:var(--ink); color:var(--ink)}
+  .ghost[data-action="save"]:hover{border-color:var(--signal); color:var(--signal); background: oklch(98% 0.02 25)}
+  .ghost-kbd{display:flex;align-items:center;gap:4px;font-size:9px;letter-spacing:0.14em;color:var(--muted)}
+
+  /* Empty state */
+  .empty{
+    position:absolute; inset:0;
+    display:none;
+    align-items:center; justify-content:center;
+    flex-direction:column; gap:8px;
+    color:var(--muted);
+    font-family:var(--font-display);
+    font-size:20px;
+    text-align:center;
+    border:1px dashed var(--rule);
+    border-radius:6px;
+  }
+  .empty small{font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted)}
+  .deck[data-empty="true"] .empty{display:flex}
+  .deck[data-empty="true"] .card{display:none}
+
+  /* ============ RIGHT RAIL ============ */
+  .right{
+    position:sticky; top:28px; align-self:start;
+    height: calc(100vh - 56px);
+    display:flex; flex-direction:column; gap:24px;
+    padding-left:20px;
+    border-left:1px solid var(--rule-soft);
+  }
+  .right h3{
+    font-family:var(--font-body);
+    font-size:10px; font-weight:700;
+    letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 10px;
+  }
+  .peek{
+    padding:14px;
+    border:1px solid var(--rule);
+    border-radius:4px;
+    background:var(--paper);
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .peek-topic{
+    font-family:var(--font-body); font-size:9px; font-weight:700;
+    letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--muted);
+  }
+  .peek-headline{
+    font-family:var(--font-display);
+    font-weight:500; font-size:16px; line-height:1.18; letter-spacing:-0.01em;
+    color:var(--ink);
+    margin:0;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .peek-meta{
+    font-family:var(--font-mono);
+    font-size:10px; color:var(--muted);
+    letter-spacing:0.06em;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .legend{
+    border:1px solid var(--rule);
+    border-radius:4px;
+    padding:14px;
+    display:flex; flex-direction:column; gap:10px;
+    background:var(--paper);
+  }
+  .legend-row{
+    display:flex; align-items:center; justify-content:space-between;
+    font-family:var(--font-body);
+    font-size:11px; font-weight:500;
+    color:var(--ink-2);
+  }
+  .legend-row .lbl{letter-spacing:0.04em}
+  .legend-row .keys{display:flex; gap:4px}
+
+  .right-counter{
+    margin-top:auto;
+    border-top:1px solid var(--rule-soft);
+    padding-top:14px;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .counter-num{
+    font-family:var(--font-display);
+    font-size:42px; font-weight:500; line-height:1; letter-spacing:-0.02em;
+    color:var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .counter-num em{color:var(--muted); font-style:normal; font-size:22px; margin-left:4px}
+  .counter-label{
+    font-family:var(--font-body);
+    font-size:10px; font-weight:700;
+    letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--muted);
+  }
+
+  /* ============ MOBILE TAB BAR ============ */
+  .tabbar{display:none}
+
+  /* ============ TABLET (769–1100px) ============ */
+  @media (max-width: 1100px) and (min-width: 769px){
+    .app{
+      grid-template-columns: 200px minmax(0,1fr);
+      gap:24px;
+      padding: 24px 24px 48px;
+    }
+    .right{display:none}
+    .rail{padding-right:18px}
+    .brand{font-size:20px}
+    .masthead-title{font-size:28px}
+    .masthead-meta{font-size:10px; gap:8px}
+    .deck{width:min(680px, 100%); margin:0 auto; height:min(760px, calc(100vh - 200px))}
+    .stage{padding:28px 0 8px; min-height:min(780px, calc(100vh - 180px))}
+    .actions{max-width:520px; margin-left:auto; margin-right:auto; width:100%}
+    .session-stats{flex-wrap:wrap; gap:10px 14px}
+  }
+
+  @media (max-width: 768px){
+    .app{
+      grid-template-columns: 1fr;
+      gap:0; padding: 18px 16px 96px;
+      max-width:100%;
+    }
+    .rail, .right{display:none}
+    main{min-width:0}
+    .masthead-title{font-size:24px}
+    .deck{width:100%; max-width:420px; height: 480px; margin:0 auto}
+    .stage{padding:24px 0 0; min-height: 520px}
+    .card{padding:22px 22px 18px}
+    .edge-glow{width:50px}
+
+    .tabbar{
+      display:flex;
+      position:fixed; left:0; right:0; bottom:0;
+      background:var(--paper);
+      border-top:1px solid var(--rule);
+      padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+      gap:6px;
+      z-index:50;
+      box-shadow: 0 -4px 18px -10px oklch(0% 0 0 / 0.15);
+    }
+    .tabbar .tab{
+      flex:1;
+      display:flex; flex-direction:column; align-items:center; gap:4px;
+      padding:8px 6px;
+      font-family:var(--font-body);
+      font-size:10px; font-weight:600;
+      letter-spacing:0.14em; text-transform:uppercase;
+      color:var(--muted);
+      background:transparent; border:0;
+      cursor:pointer;
+    }
+    .tab[aria-current="page"]{color:var(--ink)}
+    .tab-dot{width:5px; height:5px; border-radius:50%; background:currentColor; opacity:0.45}
+    .tab[aria-current="page"] .tab-dot{opacity:1; background:var(--signal)}
+  }
+
+  /* Focus */
+  :focus-visible{outline:2px solid var(--signal); outline-offset:2px; border-radius:3px}
+
+  /* ============ READER MODAL ============ */
+  .reader-scrim{
+    position:fixed; inset:0;
+    background: oklch(14% 0 0 / 0.42);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity:0; pointer-events:none;
+    transition: opacity 200ms ease;
+    z-index:100;
+    display:flex; align-items:center; justify-content:center;
+    padding: 40px 20px;
+  }
+  .reader-scrim[data-open="true"]{opacity:1; pointer-events:auto}
+  .reader-sheet{
+    width:min(720px, 100%);
+    max-height: calc(100vh - 80px);
+    background: var(--paper);
+    border:1px solid var(--rule);
+    border-radius:6px;
+    box-shadow: 0 24px 80px -20px oklch(0% 0 0 / 0.45), 0 6px 20px -8px oklch(0% 0 0 / 0.25);
+    display:flex; flex-direction:column;
+    transform: translateY(12px) scale(0.985);
+    opacity:0;
+    transition: transform 240ms cubic-bezier(.2,.7,.2,1), opacity 200ms ease;
+  }
+  .reader-scrim[data-open="true"] .reader-sheet{transform:none; opacity:1}
+  .reader-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 24px;
+    border-bottom:1px solid var(--rule-soft);
+    gap:12px;
+  }
+  .reader-eyebrow{
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--font-body);
+    font-size:10px; font-weight:700;
+    letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .reader-eyebrow .num{color:var(--ink)}
+  .reader-close{
+    appearance:none; border:1px solid var(--rule);
+    background:var(--paper);
+    width:32px; height:32px;
+    border-radius:3px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display);
+    font-size:18px; line-height:1;
+    color:var(--ink-2);
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .reader-close:hover{background:oklch(94% 0 0); color:var(--ink); border-color:var(--ink)}
+  .reader-close .esc{
+    font-family:var(--font-mono);
+    font-size:9px; font-weight:500;
+    letter-spacing:0.08em;
+    color:var(--muted);
+    margin-left:8px;
+  }
+  .reader-body{
+    padding: 28px 36px 32px;
+    overflow:auto;
+  }
+  .reader-topic-row{
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:18px;
+  }
+  .reader-headline{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size: clamp(1.75rem, 1.1rem + 1.6vw, 2.5rem);
+    line-height:1.1;
+    letter-spacing:-0.018em;
+    color:var(--ink);
+    margin:0 0 22px;
+    text-wrap: balance;
+  }
+  .reader-lede{
+    font-family:var(--font-display);
+    font-style: italic;
+    font-weight:400;
+    font-size: 1.125rem;
+    line-height:1.55;
+    color:var(--ink-2);
+    margin:0 0 22px;
+    padding-bottom:22px;
+    border-bottom:1px solid var(--rule-soft);
+    text-wrap:pretty;
+  }
+  .reader-prose{
+    font-family:var(--font-body);
+    font-size: 1rem;
+    line-height:1.7;
+    color:var(--ink);
+  }
+  .reader-prose p{margin:0 0 14px}
+  .reader-prose p:first-child::first-letter{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:3.4em;
+    line-height:0.85;
+    float:left;
+    padding: 4px 8px 0 0;
+    color:var(--ink);
+  }
+  .reader-foot{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:14px; flex-wrap:wrap;
+    padding: 14px 24px;
+    border-top:1px solid var(--rule-soft);
+    background: oklch(96% 0 0);
+    border-radius: 0 0 6px 6px;
+  }
+  .reader-foot .source-row{padding:0}
+  .reader-foot-actions{display:flex; gap:8px}
+  .reader-foot-actions .ghost{
+    flex-direction:row;
+    padding:8px 14px;
+    font-size:10px;
+  }
+  .reader-foot-actions .ghost-glyph{font-size:14px}
+  .reader-foot-actions .ghost-kbd{font-size:9px}
+
+  @media (max-width: 768px){
+    .reader-scrim{padding:0}
+    .reader-sheet{max-height:100vh; height:100vh; border-radius:0; width:100%}
+    .reader-body{padding:22px 20px 28px}
+    .reader-foot{padding:12px 16px}
+  }
+</style>
+</head>
+<body>
+
+<div class="app" data-handle="app-root" data-testid="app-root">
+
+  <!-- ============ LEFT RAIL ============ -->
+  <aside class="rail" data-handle="left-rail" data-testid="left-rail" aria-label="Primary navigation">
+    <div class="brand" data-handle="brand" data-testid="brand">
+      Broadsheet <small>AI</small>
+    </div>
+
+    <nav class="nav" data-handle="rail-nav" data-testid="rail-nav">
+      <a class="nav-item" aria-current="page" data-handle="nav-feed" data-testid="nav-feed" href="?screen=feed" data-screen-link="feed">
+        <span class="nav-label"><span class="nav-dot"></span>Feed</span>
+        <span class="nav-count" data-handle="nav-feed-count" data-testid="nav-feed-count">8</span>
+      </a>
+      <a class="nav-item" data-handle="nav-saved" data-testid="nav-saved" href="?screen=saved-list" data-screen-link="saved-list">
+        <span class="nav-label"><span class="nav-dot"></span>Saved</span>
+        <span class="nav-count" data-handle="saved-count" data-testid="saved-count">0</span>
+      </a>
+      <a class="nav-item" data-handle="nav-settings" data-testid="nav-settings" href="?screen=settings" data-screen-link="settings">
+        <span class="nav-label"><span class="nav-dot"></span>Settings</span>
+        <span class="nav-count">·</span>
+      </a>
+    </nav>
+
+    <div class="rail-spacer"></div>
+
+    <div class="session" data-handle="rail-session" data-testid="rail-session">
+      <span class="session-label">Session</span>
+      <span class="session-email" data-handle="user-email" data-testid="user-email">dhanush.sai@bcg.com</span>
+      <div class="session-stats">
+        <span><b data-handle="stat-seen" data-testid="stat-seen">0</b> seen</span>
+        <span><b data-handle="stat-saved" data-testid="stat-saved">0</b> saved</span>
+        <span><b data-handle="stat-dismissed" data-testid="stat-dismissed">0</b> dismissed</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main data-handle="main-column" data-testid="main-column">
+    <header class="masthead" data-handle="masthead" data-testid="masthead">
+      <div>
+        <div class="masthead-date" data-handle="masthead-date" data-testid="masthead-date">SUN · 17 MAY 2026 · EARLY EDITION</div>
+        <h1 class="masthead-title">The Daily Brief</h1>
+      </div>
+      <div class="masthead-meta">
+        <span class="dot"></span>
+        <span>Live · auto-curated</span>
+        <span>·</span>
+        <span data-handle="masthead-position" data-testid="masthead-position">01 / 08</span>
+      </div>
+    </header>
+
+    <span id="card-advance-live" aria-live="polite" aria-atomic="true" data-handle="card-announce" data-testid="card-announce" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"></span>
+
+    <section class="stage" data-handle="stage" data-testid="stage" id="stage">
+      <div class="edge-glow left" aria-hidden="true"></div>
+      <div class="edge-glow right" aria-hidden="true"></div>
+
+      <div class="deck" data-handle="deck" data-testid="deck" id="deck">
+        <div class="empty" data-handle="empty-state" data-testid="empty-state">
+          <span>You're all caught up.</span>
+          <small>Refresh to reload the morning edition</small>
+        </div>
+        <!-- cards injected by JS -->
+      </div>
+    </section>
+
+    <div class="actions" data-handle="action-row" data-testid="action-row" aria-label="Card actions">
+      <button class="ghost" data-action="dismiss" data-handle="btn-dismiss" data-testid="btn-dismiss" aria-label="Dismiss card">
+        <span class="ghost-glyph">×</span>
+        <span>Dismiss</span>
+        <span class="ghost-kbd"><span class="kbd">←</span> Left</span>
+      </button>
+      <button class="ghost" data-action="open" data-handle="btn-open" data-testid="btn-open" aria-label="Open article">
+        <span class="ghost-glyph">○</span>
+        <span>Open</span>
+        <span class="ghost-kbd"><span class="kbd">⏎</span> Enter</span>
+      </button>
+      <button class="ghost" data-action="save" data-handle="btn-save" data-testid="btn-save" aria-label="Save card">
+        <span class="ghost-glyph">✶</span>
+        <span>Save</span>
+        <span class="ghost-kbd"><span class="kbd">→</span> Right</span>
+      </button>
+    </div>
+
+    <div class="dismiss-undo-toast" data-handle="dismiss-undo-toast" data-testid="dismiss-undo-toast" role="status" aria-live="polite" style="position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:var(--charcoal);color:var(--paper);padding:14px 20px;border-radius:4px;box-shadow:0 4px 12px oklch(0% 0 0 / 0.15);display:none;align-items:center;gap:12px;font-family:var(--font-body);font-size:14px;z-index:90">
+      <span>Dismissed — Undo?</span>
+      <button class="ghost" data-handle="dismiss-undo-btn" data-testid="dismiss-undo-btn" aria-label="Undo dismiss" style="appearance:none;background:transparent;border:1px solid var(--paper);color:var(--paper);padding:4px 10px;border-radius:2px;cursor:pointer;font-size:12px;font-weight:600">Undo</button>
+    </div>
+  </main>
+
+  <!-- ============ RIGHT RAIL ============ -->
+  <aside class="right" data-handle="right-rail" data-testid="right-rail" aria-label="Up next and shortcuts">
+    <div>
+      <h3>Up next</h3>
+      <div class="peek" data-handle="peek-card" data-testid="peek-card">
+        <span class="peek-topic" data-handle="peek-topic" data-testid="peek-topic">—</span>
+        <p class="peek-headline" data-handle="peek-headline" data-testid="peek-headline">—</p>
+        <span class="peek-meta" data-handle="peek-meta" data-testid="peek-meta">—</span>
+      </div>
+    </div>
+
+    <div>
+      <h3>Keyboard</h3>
+      <div class="legend" data-handle="keyboard-legend" data-testid="keyboard-legend">
+        <div class="legend-row"><span class="lbl">Dismiss</span><span class="keys"><span class="kbd">←</span></span></div>
+        <div class="legend-row"><span class="lbl">Open article</span><span class="keys"><span class="kbd">⏎</span></span></div>
+        <div class="legend-row"><span class="lbl">Save</span><span class="keys"><span class="kbd">→</span></span></div>
+        <div class="legend-row"><span class="lbl">Undo last</span><span class="keys"><span class="kbd">U</span></span></div>
+        <div class="legend-row"><span class="lbl">Jump to top</span><span class="keys"><span class="kbd">G</span><span class="kbd">G</span></span></div>
+      </div>
+    </div>
+
+    <div class="right-counter" data-handle="right-counter" data-testid="right-counter">
+      <span class="counter-num" data-handle="counter-num" data-testid="counter-num">01<em>/ 08</em></span>
+      <span class="counter-label">Card in deck</span>
+    </div>
+  </aside>
+</div>
+
+<!-- Reader modal -->
+<div class="reader-scrim" data-handle="reader-scrim" data-testid="reader-scrim" data-open="false" role="dialog" aria-modal="true" aria-labelledby="reader-headline" aria-hidden="true">
+  <article class="reader-sheet" data-handle="reader-sheet" data-testid="reader-sheet">
+    <header class="reader-head">
+      <span class="reader-eyebrow">
+        <span class="num" data-handle="reader-num" data-testid="reader-num">—</span>
+        <span data-handle="reader-topic" data-testid="reader-topic">—</span>
+        <span>·</span>
+        <span data-handle="reader-readtime" data-testid="reader-readtime">— min read</span>
+      </span>
+      <button class="reader-close" data-handle="reader-close" data-testid="reader-close" aria-label="Close reader">
+        ×<span class="esc">ESC</span>
+      </button>
+    </header>
+    <div class="reader-body">
+      <h2 class="reader-headline" id="reader-headline" data-handle="reader-headline" data-testid="reader-headline" data-testid="detail-title">—</h2>
+      <p class="reader-lede" data-handle="reader-lede" data-testid="detail-summary">—</p>
+      <div class="reader-prose" data-handle="reader-prose" data-testid="reader-prose"></div>
+    </div>
+    <footer class="reader-foot">
+      <div class="source-row" data-handle="reader-sources" data-testid="reader-sources">
+        <a data-handle="detail-original-link" data-testid="detail-original-link" target="_blank" rel="noopener noreferrer" href="#" style="color:var(--ink-2);font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;margin-left:auto;">Read original →</a>
+      </div>
+      <div class="reader-foot-actions">
+        <button class="ghost" data-action="dismiss" data-handle="reader-btn-dismiss" data-testid="reader-btn-dismiss" aria-label="Dismiss and close">
+          <span class="ghost-glyph">×</span><span>Dismiss</span>
+        </button>
+        <button class="ghost" data-action="save" data-handle="reader-btn-save" data-testid="reader-btn-save" aria-label="Save and close">
+          <span class="ghost-glyph">✶</span><span>Save</span>
+        </button>
+      </div>
+    </footer>
+  </article>
+</div>
+
+<!-- ============================================================== -->
+<!-- ============ SCREEN: AUTH (Magic Link) ====================== -->
+<!-- ============================================================== -->
+<section data-screen="auth" data-handle="screen-auth" data-testid="screen-auth" aria-label="Magic link sign in" style="display:none;min-height:100vh;background:var(--bg);padding:48px 24px;">
+  <style>
+    .auth-shell{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:32px;padding-top:8vh}
+    .auth-brand{font-family:var(--font-display);font-weight:700;font-size:28px;letter-spacing:-0.02em;color:var(--ink);display:flex;align-items:baseline;gap:10px}
+    .auth-brand small{font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);padding:2px 6px;border-radius:2px}
+    .auth-card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:36px 32px;box-shadow:var(--shadow-peek);display:flex;flex-direction:column;gap:20px}
+    .auth-eyebrow{font-family:var(--font-body);font-size:10px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted)}
+    .auth-headline{font-family:var(--font-display);font-weight:600;font-size:clamp(1.5rem,1rem+1.2vw,1.875rem);line-height:1.15;letter-spacing:-0.015em;color:var(--ink);margin:0}
+    .auth-body{font-family:var(--font-body);font-size:14px;line-height:1.55;color:var(--ink-2);margin:0}
+    .auth-field{display:flex;flex-direction:column;gap:6px}
+    .auth-label{font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}
+    .auth-input{font-family:var(--font-body);font-size:15px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:11px 14px;outline:none;transition:border-color 140ms ease}
+    .auth-input:focus{border-color:var(--ink)}
+    .auth-submit{font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:3px;padding:13px 16px;cursor:pointer;transition:background 140ms ease}
+    .auth-submit:hover{background:var(--ink-2)}
+    .auth-success{display:none;flex-direction:column;gap:10px;border:1px dashed var(--rule);padding:18px;border-radius:4px;background:oklch(96% 0 0)}
+    .auth-success-mono{font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;color:var(--muted)}
+    .auth-foot{font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);text-align:center}
+    .auth-verify{display:none}
+    .auth-verify .auth-bullet{display:flex;align-items:flex-start;gap:10px;font-family:var(--font-body);font-size:13px;color:var(--ink-2)}
+    .auth-verify .auth-bullet b{font-family:var(--font-mono);font-size:11px;color:var(--ink);min-width:14px}
+    .auth-expired{display:none;border:1px solid var(--signal);background:oklch(98% 0.02 25);padding:14px 16px;border-radius:3px;color:var(--signal-ink);font-family:var(--font-body);font-size:13px}
+  </style>
+
+  <div class="auth-shell">
+    <div class="auth-brand">Broadsheet <small>AI</small></div>
+
+    <article class="auth-card" data-handle="auth-request-card" data-testid="auth-request-card" data-component="AuthRequestCard">
+      <span class="auth-eyebrow">Sign in · Magic link</span>
+      <h1 class="auth-headline">A one-time link, delivered to your inbox.</h1>
+      <p class="auth-body">No passwords. Click the link from your email within 30 minutes. If your address isn't on the beta list, you'll still see the success message — but no email will arrive.</p>
+
+      <form class="auth-field" data-handle="auth-form" data-testid="auth-form" onsubmit="event.preventDefault();document.querySelector('[data-handle=auth-check-mail]').style.display='flex';">
+        <label class="auth-label" for="auth-email-input">Email address</label>
+        <input id="auth-email-input" class="auth-input" type="email" name="email" autocomplete="email" required placeholder="you@company.com"
+               data-handle="auth-email-input" data-testid="auth-email-input" />
+        <button class="auth-submit" type="submit" data-handle="auth-submit" data-testid="auth-submit">Send magic link</button>
+      </form>
+
+      <div class="auth-success" data-handle="auth-check-mail" data-testid="login-check-email">
+        <span class="auth-eyebrow">Check your email</span>
+        <p class="auth-body" style="margin:0">If that address is on the beta list, a sign-in link is on the way. The link expires in 30 minutes and works once.</p>
+        <span class="auth-success-mono">DELIVERY USUALLY &lt; 30 SECONDS</span>
+      </div>
+    </article>
+
+    <article class="auth-card auth-verify" data-handle="auth-verify-card" data-testid="auth-verify-card" data-component="AuthVerifyCard">
+      <span class="auth-eyebrow">Verifying link</span>
+      <h2 class="auth-headline" style="font-size:1.5rem">One moment — verifying your link.</h2>
+      <div class="auth-bullet"><b>01</b> Token signature checked server-side.</div>
+      <div class="auth-bullet"><b>02</b> Single-use enforcement: this link is being burned now.</div>
+      <div class="auth-bullet"><b>03</b> Redirecting you to /onboarding or /feed.</div>
+
+      <div class="auth-expired" data-handle="auth-expired" data-testid="auth-expired" style="display:block">
+        <strong>Link expired.</strong> Magic links expire after 30 minutes for security.
+        <a href="?screen=auth" data-screen-link="auth" style="color:var(--signal-ink);text-decoration:underline;font-weight:600">Request a new one</a>.
+      </div>
+    </article>
+
+    <div class="auth-foot">Beta access only · Allowlisted accounts</div>
+  </div>
+</section>
+
+<!-- ============================================================== -->
+<!-- ============ SCREEN: ONBOARDING ============================ -->
+<!-- ============================================================== -->
+<section data-screen="onboarding" data-handle="screen-onboarding" data-testid="screen-onboarding" aria-label="Onboarding — topic selection" style="display:none;min-height:100vh;background:var(--bg);padding:48px 24px">
+  <style>
+    .onb-shell{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+    .onb-header{display:flex;flex-direction:column;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+    .onb-step{font-family:var(--font-mono);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+    .onb-title{font-family:var(--font-display);font-weight:700;font-size:clamp(1.75rem,1.1rem+1.5vw,2.25rem);line-height:1.1;letter-spacing:-0.02em;margin:0;color:var(--ink)}
+    .onb-body{font-family:var(--font-body);font-size:15px;line-height:1.55;color:var(--ink-2);margin:0;max-width:560px}
+    .onb-topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    .onb-chip{display:flex;flex-direction:column;gap:6px;padding:18px 16px;background:var(--paper);border:1px solid var(--rule);border-radius:4px;cursor:pointer;font-family:var(--font-body);text-align:left;transition:border-color 140ms ease,background 140ms ease,transform 140ms ease}
+    .onb-chip:hover{transform:translateY(-1px)}
+    .onb-chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+    .onb-chip[aria-pressed="true"] .onb-chip-meta{color:oklch(100% 0 0 / 0.6)}
+    .onb-chip-label{font-size:15px;font-weight:600;letter-spacing:-0.01em;color:inherit}
+    .onb-chip-meta{font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+    .onb-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;border-top:1px solid var(--rule)}
+    .onb-hint{font-family:var(--font-body);font-size:12px;color:var(--muted);letter-spacing:0.02em}
+    .onb-continue{font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:3px;padding:12px 22px;cursor:pointer;transition:opacity 140ms ease}
+    .onb-continue[aria-disabled="true"]{opacity:0.35;cursor:not-allowed;background:var(--muted);border-color:var(--muted)}
+    .onb-banner{background:color-mix(in oklch, var(--signal) 6%, var(--paper));border:1px solid var(--signal);padding:14px 18px;border-radius:3px;font-family:var(--font-body);font-size:13px;color:var(--signal-ink);display:flex;align-items:center;gap:12px}
+    .onb-banner .num{font-family:var(--font-mono);font-weight:700;font-size:11px}
+  </style>
+
+  <div class="onb-shell" data-component="OnboardingShell">
+    <header class="onb-header">
+      <span class="onb-step">Step 1 of 2 · Pick your topics</span>
+      <h1 class="onb-title">What should land on your morning deck?</h1>
+      <p class="onb-body">Choose at least one. You can change this anytime in Settings. The feed only shows stories that match your picks — we don't recommend based on behavior.</p>
+    </header>
+
+    <div class="onb-banner" data-handle="onboarding-banner" data-testid="onboarding-banner">
+      <span class="num">·</span>
+      <span>Onboarding finishes when you've (1) selected a topic and (2) swiped one card on the feed. We'll show this banner until both are done.</span>
+    </div>
+
+    <fieldset class="onb-topic-grid" data-handle="onboarding-topics" data-testid="onboarding-topics" data-component="OnboardingTopicGrid" style="border:0;padding:0;margin:0">
+      <legend style="position:absolute;left:-9999px">Topics</legend>
+      <button type="button" class="onb-chip" aria-pressed="true" data-topic="tech" data-handle="topic-tech" data-testid="topic-tech">
+        <span class="onb-chip-label">Technology</span>
+        <span class="onb-chip-meta">AI · Software · Devices</span>
+      </button>
+      <button type="button" class="onb-chip" aria-pressed="false" data-topic="business" data-handle="topic-business" data-testid="topic-business">
+        <span class="onb-chip-label">Business</span>
+        <span class="onb-chip-meta">Markets · Companies · Macro</span>
+      </button>
+      <button type="button" class="onb-chip" aria-pressed="false" data-topic="world" data-handle="topic-world" data-testid="topic-world">
+        <span class="onb-chip-label">World</span>
+        <span class="onb-chip-meta">Politics · Conflict · Trade</span>
+      </button>
+      <button type="button" class="onb-chip" aria-pressed="true" data-topic="science" data-handle="topic-science" data-testid="topic-science">
+        <span class="onb-chip-label">Science</span>
+        <span class="onb-chip-meta">Research · Space · Climate</span>
+      </button>
+      <button type="button" class="onb-chip" aria-pressed="false" data-topic="sports" data-handle="topic-sports" data-testid="topic-sports">
+        <span class="onb-chip-label">Sports</span>
+        <span class="onb-chip-meta">Leagues · Trades · Outcomes</span>
+      </button>
+    </fieldset>
+
+    <footer class="onb-foot">
+      <span class="onb-hint" data-handle="onboarding-hint" data-testid="onboarding-hint">2 selected · pick at least one</span>
+      <button class="onb-continue" data-handle="onboarding-continue" data-testid="onboarding-continue" aria-disabled="false">Continue →</button>
+    </footer>
+  </div>
+
+  <!-- Gesture hint overlay (overlays /feed on first visit) -->
+  <div class="onb-gesture-hint" data-handle="onboarding-gesture-overlay" data-testid="onboarding-gesture-overlay" aria-hidden="true" style="position:fixed;inset:0;background:oklch(14% 0 0 / 0.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:200;pointer-events:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:680px;width:100%;font-family:var(--font-body);color:var(--paper)">
+      <div style="border:2px dashed oklch(60% 0.20 25);border-radius:6px;padding:24px;text-align:center;background:oklch(14% 0 0 / 0.4)">
+        <div style="font-family:var(--font-display);font-size:48px;color:oklch(70% 0.18 25);line-height:1">×</div>
+        <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;margin-top:8px">Swipe left · Dismiss</div>
+      </div>
+      <div style="border:2px dashed oklch(70% 0 0);border-radius:6px;padding:24px;text-align:center;background:oklch(14% 0 0 / 0.4)">
+        <div style="font-family:var(--font-display);font-size:48px;color:oklch(70% 0 0);line-height:1">✶</div>
+        <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;margin-top:8px">Swipe right · Save</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== -->
+<!-- ============ SCREEN: SAVED LIST ============================ -->
+<!-- ============================================================== -->
+<section data-screen="saved-list" data-handle="screen-saved" data-testid="screen-saved" aria-label="Saved articles" style="display:none;min-height:100vh;background:var(--bg)">
+  <style>
+    .saved-app{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;max-width:1100px;margin:0 auto;padding:28px 28px 56px}
+    .saved-main{display:flex;flex-direction:column;gap:24px;min-width:0}
+    .saved-header{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+    .saved-title{font-family:var(--font-display);font-weight:700;font-size:32px;letter-spacing:-0.02em;line-height:1;margin:0;color:var(--ink)}
+    .saved-count{font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:0.14em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+    .saved-list{display:flex;flex-direction:column;border-top:1px solid var(--rule-soft)}
+    .saved-row{display:grid;grid-template-columns:40px 1fr auto;gap:18px;padding:20px 4px;border-bottom:1px solid var(--rule-soft);cursor:pointer;transition:background 140ms ease;align-items:start}
+    .saved-row:hover{background:oklch(0% 0 0 / 0.025)}
+    .saved-index{font-family:var(--font-mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:6px}
+    .saved-content{display:flex;flex-direction:column;gap:8px;min-width:0}
+    .saved-topic-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .saved-topic{font-family:var(--font-body);font-size:9px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted)}
+    .saved-headline{font-family:var(--font-display);font-weight:600;font-size:18px;line-height:1.25;letter-spacing:-0.01em;color:var(--ink);margin:0}
+    .saved-summary{font-family:var(--font-body);font-size:13px;line-height:1.55;color:var(--ink-2);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .saved-meta-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;font-variant-numeric:tabular-nums;text-transform:uppercase}
+    .saved-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:6px}
+    .saved-time{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .unsave-btn{appearance:none;background:transparent;border:1px solid var(--rule);border-radius:3px;font-family:var(--font-body);font-size:10px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-2);padding:6px 10px;min-height:24px;cursor:pointer;transition:border-color 140ms,color 140ms,background 140ms}
+    .unsave-btn:hover{border-color:var(--signal);color:var(--signal);background:oklch(98% 0.02 25)}
+    .saved-sentinel{padding:18px 0;text-align:center;font-family:var(--font-mono);font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)}
+  </style>
+
+  <div class="saved-app">
+    <aside class="rail" style="position:static;height:auto;border-right:1px solid var(--rule-soft);padding-right:20px">
+      <div class="brand">Broadsheet <small>AI</small></div>
+      <nav class="nav" data-handle="rail-nav" data-testid="rail-nav">
+        <a class="nav-item" href="?screen=feed" data-screen-link="feed"><span class="nav-label"><span class="nav-dot"></span>Feed</span><span class="nav-count">8</span></a>
+        <a class="nav-item" aria-current="page" href="?screen=saved-list" data-screen-link="saved-list"><span class="nav-label"><span class="nav-dot"></span>Saved</span><span class="nav-count">23</span></a>
+        <a class="nav-item" href="?screen=settings" data-screen-link="settings"><span class="nav-label"><span class="nav-dot"></span>Settings</span><span class="nav-count">·</span></a>
+      </nav>
+    </aside>
+
+    <main class="saved-main" data-component="SavedListScreen">
+      <header class="saved-header">
+        <h1 class="saved-title">Saved</h1>
+        <span class="saved-count" data-handle="saved-count" data-testid="saved-count">23 saved · newest first</span>
+      </header>
+
+      <div class="saved-list" data-handle="saved-list" data-testid="saved-list" role="list" aria-label="Saved articles">
+
+        <article class="saved-row" data-handle="saved-row" data-testid="saved-row" role="listitem" data-component="SavedRow">
+          <span class="saved-index">01</span>
+          <div class="saved-content">
+            <div class="saved-topic-row"><span class="saved-topic">Technology</span></div>
+            <h2 class="saved-headline">OpenAI quietly ships an on-device reasoning model that beats GPT-4 on math benchmarks</h2>
+            <p class="saved-summary">The 7B parameter model runs on consumer M-series laptops at 40 tokens per second and matches frontier performance on AIME and MATH benchmarks.</p>
+            <div class="saved-meta-row">
+              <span class="source-pill">Reuters</span><span class="source-pill">The Information</span><span class="source-pill">HN</span>
+            </div>
+          </div>
+          <div class="saved-actions">
+            <span class="saved-time">2H AGO</span>
+            <button class="unsave-btn" data-handle="unsave-button" data-testid="unsave-button" aria-label="Remove from saved">Unsave</button>
+          </div>
+        </article>
+
+        <article class="saved-row" role="listitem">
+          <span class="saved-index">02</span>
+          <div class="saved-content">
+            <div class="saved-topic-row"><span class="saved-topic">Science</span></div>
+            <h2 class="saved-headline">JWST detects water vapor and methane in a temperate sub-Neptune 124 light-years away</h2>
+            <p class="saved-summary">Spectra of K2-18b show the strongest atmospheric biosignature candidate to date, though dimethyl sulfide detection remains marginal.</p>
+            <div class="saved-meta-row"><span class="source-pill">Nature</span><span class="source-pill">NASA</span></div>
+          </div>
+          <div class="saved-actions">
+            <span class="saved-time">YESTERDAY</span>
+            <button class="unsave-btn" data-handle="unsave-button" data-testid="unsave-button" aria-label="Remove from saved">Unsave</button>
+          </div>
+        </article>
+
+        <article class="saved-row" role="listitem">
+          <span class="saved-index">03</span>
+          <div class="saved-content">
+            <div class="saved-topic-row"><span class="saved-topic">Markets</span></div>
+            <h2 class="saved-headline">Nvidia's $4T market cap masks a customer-concentration risk that analysts say is now structural</h2>
+            <p class="saved-summary">Four hyperscalers account for an estimated 53% of data-center revenue, up from 41% a year ago.</p>
+            <div class="saved-meta-row"><span class="source-pill">WSJ</span><span class="source-pill">Bloomberg</span></div>
+          </div>
+          <div class="saved-actions">
+            <span class="saved-time">YESTERDAY</span>
+            <button class="unsave-btn" data-handle="unsave-button" data-testid="unsave-button" aria-label="Remove from saved">Unsave</button>
+          </div>
+        </article>
+
+        <article class="saved-row" role="listitem">
+          <span class="saved-index">04</span>
+          <div class="saved-content">
+            <div class="saved-topic-row"><span class="saved-topic">World</span></div>
+            <h2 class="saved-headline">Indonesia's new capital Nusantara hosts first ASEAN summit as Jakarta sinks 17cm a year</h2>
+            <p class="saved-summary">Leaders convened in the half-finished administrative core; the gathering doubles as a soft-launch for the $33B project.</p>
+            <div class="saved-meta-row"><span class="source-pill">AP</span><span class="source-pill">SCMP</span></div>
+          </div>
+          <div class="saved-actions">
+            <span class="saved-time">2 DAYS</span>
+            <button class="unsave-btn" data-handle="unsave-button" data-testid="unsave-button" aria-label="Remove from saved">Unsave</button>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="saved-sentinel" data-handle="saved-list-sentinel" data-testid="saved-list-sentinel">
+        · Loading more · 20 per page · 23 of ∞ ·
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ============================================================== -->
+<!-- ============ SCREEN: SETTINGS / TOPIC FILTER ============== -->
+<!-- ============================================================== -->
+<section data-screen="settings" data-handle="screen-settings" data-testid="screen-settings" aria-label="Settings" style="display:none;min-height:100vh;background:var(--bg)">
+  <style>
+    .set-app{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;max-width:1100px;margin:0 auto;padding:28px 28px 56px}
+    .set-main{display:flex;flex-direction:column;gap:28px;min-width:0}
+    .set-header{display:flex;flex-direction:column;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+    .set-title{font-family:var(--font-display);font-weight:700;font-size:32px;letter-spacing:-0.02em;line-height:1;margin:0;color:var(--ink)}
+    .set-section{display:flex;flex-direction:column;gap:14px;padding:24px 0;border-bottom:1px solid var(--rule-soft)}
+    .set-section:last-of-type{border-bottom:0}
+    .set-label{font-family:var(--font-body);font-size:10px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted)}
+    .set-value{font-family:var(--font-body);font-size:15px;color:var(--ink);font-weight:500}
+    .set-meta-row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .set-meta-row > div{display:flex;flex-direction:column;gap:4px}
+    .set-topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+    .set-chip{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--paper);border:1px solid var(--rule);border-radius:3px;cursor:pointer;font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--ink-2)}
+    .set-chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+    .set-chip .check{font-family:var(--font-mono);font-size:11px;opacity:0.55}
+    .set-save-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:8px}
+    .set-save-btn{font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:3px;padding:11px 20px;cursor:pointer}
+    .set-toast{display:none;background:oklch(96% 0 0);border:1px solid var(--rule);padding:10px 14px;border-radius:3px;font-family:var(--font-body);font-size:12px;color:var(--ink-2)}
+    .set-refine{background:color-mix(in oklch, var(--signal) 6%, var(--paper));border:1px solid var(--signal);padding:16px 18px;border-radius:3px;display:flex;flex-direction:column;gap:8px}
+    .set-refine-title{font-family:var(--font-body);font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--signal-ink)}
+    .set-refine-body{font-family:var(--font-body);font-size:13px;line-height:1.5;color:var(--ink-2);margin:0}
+    .set-logout{appearance:none;background:transparent;border:1px solid var(--rule);border-radius:3px;font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink-2);padding:10px 18px;cursor:pointer;align-self:flex-start}
+    .set-logout:hover{border-color:var(--signal);color:var(--signal)}
+  </style>
+
+  <div class="set-app">
+    <aside class="rail" style="position:static;height:auto;border-right:1px solid var(--rule-soft);padding-right:20px">
+      <div class="brand">Broadsheet <small>AI</small></div>
+      <nav class="nav" aria-label="Primary navigation" data-handle="rail-nav" data-testid="rail-nav">
+        <a class="nav-item" href="?screen=feed" data-screen-link="feed"><span class="nav-label"><span class="nav-dot"></span>Feed</span><span class="nav-count">8</span></a>
+        <a class="nav-item" href="?screen=saved-list" data-screen-link="saved-list"><span class="nav-label"><span class="nav-dot"></span>Saved</span><span class="nav-count">23</span></a>
+        <a class="nav-item" aria-current="page" href="?screen=settings" data-screen-link="settings"><span class="nav-label"><span class="nav-dot"></span>Settings</span><span class="nav-count">·</span></a>
+      </nav>
+    </aside>
+
+    <main class="set-main" data-component="SettingsScreen">
+      <header class="set-header">
+        <h1 class="set-title">Settings</h1>
+      </header>
+
+      <!-- Refine prompt (AC-TOPIC-FILTER-METRIC) -->
+      <div class="set-refine" data-handle="refine-prompt" data-testid="refine-prompt" data-component="RefineTopicsPrompt">
+        <span class="set-refine-title">Refine your interests?</span>
+        <p class="set-refine-body">You've dismissed more than 30% of <b>Sports</b> cards within 2 seconds for 3 days running. Adjust your topics below — your feed will update on the next visit.</p>
+      </div>
+
+      <div class="set-section">
+        <span class="set-label">Account</span>
+        <div class="set-meta-row">
+          <div>
+            <span class="set-label" style="font-size:9px">Email</span>
+            <span class="set-value" data-handle="settings-email" data-testid="settings-email">dhanush.sai@bcg.com</span>
+          </div>
+          <div>
+            <span class="set-label" style="font-size:9px">Saved</span>
+            <span class="set-value" data-handle="settings-saved-count" data-testid="settings-saved-count">23 saved articles</span>
+          </div>
+          <div>
+            <span class="set-label" style="font-size:9px">Member since</span>
+            <span class="set-value">May 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-section">
+        <span class="set-label">Topics · Keep at least one selected</span>
+        <fieldset class="set-topic-grid" data-handle="settings-topics" data-testid="settings-topics" data-component="SettingsTopicGrid" style="border:0;padding:0;margin:0">
+          <legend style="position:absolute;left:-9999px">Topic filter</legend>
+          <button type="button" class="set-chip" aria-pressed="true" data-topic="tech" data-handle="settings-topic-tech" data-testid="settings-topic-tech"><span>Technology</span><span class="check">✓</span></button>
+          <button type="button" class="set-chip" aria-pressed="false" data-topic="business" data-handle="settings-topic-business" data-testid="settings-topic-business"><span>Business</span><span class="check">·</span></button>
+          <button type="button" class="set-chip" aria-pressed="true" data-topic="world" data-handle="settings-topic-world" data-testid="settings-topic-world"><span>World</span><span class="check">✓</span></button>
+          <button type="button" class="set-chip" aria-pressed="true" data-topic="science" data-handle="settings-topic-science" data-testid="settings-topic-science"><span>Science</span><span class="check">✓</span></button>
+          <button type="button" class="set-chip" aria-pressed="false" data-topic="sports" data-handle="settings-topic-sports" data-testid="settings-topic-sports"><span>Sports</span><span class="check">·</span></button>
+        </fieldset>
+
+        <div class="set-save-row">
+          <span class="onb-hint">3 selected · changes apply on next feed visit</span>
+          <button class="set-save-btn" data-handle="settings-save" data-testid="settings-save">Save changes</button>
+        </div>
+
+        <div class="set-toast" data-handle="settings-toast-success" data-testid="settings-toast-success" style="display:flex">
+          Topics saved · feed will refresh on next visit.
+        </div>
+      </div>
+
+      <div class="set-section">
+        <span class="set-label">Session</span>
+        <button class="set-logout" data-handle="settings-logout" data-testid="settings-logout">Log out</button>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- Mobile bottom tab bar -->
+<nav class="tabbar" data-handle="mobile-tabbar" data-testid="mobile-tabbar" aria-label="Mobile navigation">
+  <button class="tab" aria-current="page" data-handle="tab-feed" data-testid="tab-feed"><span class="tab-dot"></span>Feed</button>
+  <button class="tab" data-handle="tab-saved" data-testid="tab-saved"><span class="tab-dot"></span>Saved</button>
+  <button class="tab" data-handle="tab-settings" data-testid="tab-settings"><span class="tab-dot"></span>Settings</button>
+</nav>
+
+<script>
+/* ============================================================
+   Screen switcher — ?screen=<id>
+   Valid ids: feed (default), auth, onboarding, saved-list, settings.
+   article-detail is a modal over feed; route via ?screen=feed&open=reader.
+   ============================================================ */
+(() => {
+  const VALID = ['feed', 'auth', 'onboarding', 'saved-list', 'settings'];
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get('screen');
+  const screen = VALID.includes(requested) ? requested : 'feed';
+
+  function applyScreen(){
+    const feedBody = document.querySelector('[data-handle="app-root"]');
+    const tabbar   = document.querySelector('[data-handle="mobile-tabbar"]');
+    const sections = {
+      'auth':       document.querySelector('[data-screen="auth"]'),
+      'onboarding': document.querySelector('[data-screen="onboarding"]'),
+      'saved-list': document.querySelector('[data-screen="saved-list"]'),
+      'settings':   document.querySelector('[data-screen="settings"]')
+    };
+
+    if (screen === 'feed'){
+      if (feedBody) feedBody.style.display = '';
+      if (tabbar)   tabbar.style.display   = '';
+      Object.values(sections).forEach(s => { if (s) s.style.display = 'none'; });
+    } else {
+      if (feedBody) feedBody.style.display = 'none';
+      if (tabbar)   tabbar.style.display   = 'none';
+      Object.entries(sections).forEach(([id, s]) => {
+        if (!s) return;
+        s.style.display = (id === screen) ? '' : 'none';
+      });
+    }
+    document.documentElement.setAttribute('data-active-screen', screen);
+
+    /* Open reader modal automatically when ?screen=feed&open=reader */
+    if (screen === 'feed' && params.get('open') === 'reader'){
+      window.addEventListener('load', () => {
+        const btn = document.querySelector('[data-handle="btn-open"]');
+        if (btn) btn.click();
+      }, { once: true });
+    }
+  }
+
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', applyScreen);
+  } else {
+    applyScreen();
+  }
+
+  /* Cross-screen nav: any element with data-screen-link="<id>" updates ?screen= */
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-screen-link]');
+    if (!link) return;
+    e.preventDefault();
+    const target = link.getAttribute('data-screen-link');
+    const url = new URL(window.location.href);
+    url.searchParams.set('screen', target);
+    url.searchParams.delete('open');
+    window.location.href = url.toString();
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const CARDS = [
+    {
+      topic: "Technology",
+      headline: "OpenAI quietly ships an on-device reasoning model that beats GPT-4 on math benchmarks",
+      summary: "The 7B parameter model runs on consumer M-series laptops at 40 tokens per second and matches frontier performance on AIME and MATH, suggesting the gap between local and hosted inference may close faster than expected.",
+      sources: ["Reuters", "The Information", "HN"],
+      time: "06:42 GMT",
+      readMin: 4
+    },
+    {
+      topic: "Politics",
+      headline: "EU finalizes AI Liability Directive with strict-liability carve-out for high-risk systems",
+      summary: "Member states approved final text shifting burden of proof to providers in cases involving credit scoring, hiring, and biometric ID. Implementation period set at 18 months; US trade representative signaled concerns.",
+      sources: ["FT", "Politico EU"],
+      time: "05:11 GMT",
+      readMin: 6
+    },
+    {
+      topic: "Markets",
+      headline: "Tokyo opens 1.8% lower as yen breaches 158 against the dollar for the first time since 2024",
+      summary: "BoJ governor Ueda declined to confirm intervention overnight despite a sharp two-yen reversal. Exporters lifted the Topix off intraday lows; bond markets pricing a July rate hike at 68%.",
+      sources: ["Bloomberg", "Nikkei", "Reuters"],
+      time: "04:58 GMT",
+      readMin: 3
+    },
+    {
+      topic: "Science",
+      headline: "JWST detects water vapor and methane in a temperate sub-Neptune 124 light-years away",
+      summary: "Spectra of K2-18b show the strongest atmospheric biosignature candidate to date, though dimethyl sulfide detection remains marginal. Follow-up observations scheduled for the next two transit windows.",
+      sources: ["Nature", "NASA"],
+      time: "Yesterday 22:30",
+      readMin: 7
+    },
+    {
+      topic: "World",
+      headline: "Indonesia's new capital Nusantara hosts first ASEAN summit as Jakarta sinks 17cm a year",
+      summary: "Leaders convened in the half-finished administrative core; the gathering doubles as a soft-launch for the $33B project. Critics note only 12 of 47 ministries have actually relocated staff.",
+      sources: ["AP", "South China Morning Post"],
+      time: "Yesterday 19:14",
+      readMin: 5
+    },
+    {
+      topic: "Technology",
+      headline: "Apple removes 14,000 sideloaded apps in EU after enforcement of revised DMA notarization terms",
+      summary: "Notarization fees and developer review requirements tightened on May 12; most removed apps were emulators and torrent clients. The European Commission opened a fresh probe into compliance the same day.",
+      sources: ["9to5Mac", "Reuters"],
+      time: "Yesterday 16:02",
+      readMin: 4
+    },
+    {
+      topic: "Markets",
+      headline: "Nvidia's $4T market cap masks a customer-concentration risk that analysts say is now structural",
+      summary: "Four hyperscalers account for an estimated 53% of data-center revenue, up from 41% a year ago. Citi downgraded the supply chain to neutral, citing 2027 capex normalization risk.",
+      sources: ["WSJ", "Bloomberg"],
+      time: "Yesterday 14:20",
+      readMin: 5
+    },
+    {
+      topic: "Politics",
+      headline: "Argentina's parliament passes Milei's pension reform after 19-hour debate and street protests",
+      summary: "The bill ties future increases to CPI rather than salary growth and raises the retirement age in three steps. Inflation expectations eased 80bps overnight; CGT called a 48-hour general strike.",
+      sources: ["La Nación", "Reuters", "FT"],
+      time: "Yesterday 11:45",
+      readMin: 6
+    }
+  ];
+
+  const TOPIC_TAG = { "Markets": "Markets", "Business / Markets": "Markets" };
+  const topicLabel = t => TOPIC_TAG[t] || t;
+
+  const state = {
+    queue: CARDS.map((c, i) => ({ ...c, id: i + 1 })),
+    seen: 0, saved: 0, dismissed: 0,
+    exiting: false
+  };
+
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => document.querySelectorAll(sel);
+  const deck = $('#deck');
+  const stage = $('#stage');
+
+  function fmtId(n){ return String(n).padStart(2, '0'); }
+
+  function render(){
+    deck.innerHTML = '';
+    deck.dataset.empty = state.queue.length === 0 ? 'true' : 'false';
+    // re-insert empty state element
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.dataset.handle = 'empty-state';
+    empty.dataset.testid = 'empty-state';
+    const testState = new URLSearchParams(window.location.search).get('test_state');
+    if (testState === 'zero_candidates') {
+      empty.innerHTML = '<div data-handle="empty-broaden-cta" data-testid="empty-broaden-cta"><span>No stories match your topics.</span><small>Broaden your interests in Settings</small></div>';
+    } else {
+      empty.innerHTML = '<span>You\u2019re all caught up.</span><small>Refresh to reload the morning edition</small>';
+    }
+    deck.appendChild(empty);
+
+    state.queue.slice(0, 4).forEach((card, i) => {
+      deck.appendChild(buildCard(card, i));
+    });
+
+    // top card
+    const top = state.queue[0];
+    const next = state.queue[1];
+
+    $('#stage').setAttribute('data-active-id', top ? top.id : '');
+
+    // masthead position + counter
+    const total = CARDS.length;
+    const idx = total - state.queue.length + 1;
+    const pos = state.queue.length ? `${fmtId(idx)} / ${fmtId(total)}` : `— / ${fmtId(total)}`;
+    $('[data-handle="masthead-position"]').textContent = pos;
+    const counter = $('[data-handle="counter-num"]');
+    counter.innerHTML = state.queue.length
+      ? `${fmtId(idx)}<em>/ ${fmtId(total)}</em>`
+      : `—<em>/ ${fmtId(total)}</em>`;
+
+    // peek
+    if (next){
+      $('[data-handle="peek-topic"]').textContent = topicLabel(next.topic);
+      $('[data-handle="peek-headline"]').textContent = next.headline;
+      $('[data-handle="peek-meta"]').textContent = `${next.time}  ·  ${next.readMin} MIN READ`;
+    } else {
+      $('[data-handle="peek-topic"]').textContent = 'Queue empty';
+      $('[data-handle="peek-headline"]').textContent = 'No further cards in this edition.';
+      $('[data-handle="peek-meta"]').textContent = '—';
+    }
+
+    // stats
+    $('[data-handle="stat-seen"]').textContent = state.seen;
+    $('[data-handle="stat-saved"]').textContent = state.saved;
+    $('[data-handle="stat-dismissed"]').textContent = state.dismissed;
+    $('[data-handle="saved-count"]').textContent = state.saved;
+    $('[data-handle="nav-feed-count"]').textContent = state.queue.length;
+  }
+
+  function buildCard(card, pos){
+    const el = document.createElement('article');
+    el.className = 'card';
+    el.setAttribute('data-handle', `card-${card.id}`);
+    el.setAttribute('data-testid', `card-${card.id}`);
+    if (pos === 0) {
+      el.setAttribute('data-testid', 'feed-card-body');
+    }
+    el.setAttribute('data-pos', pos);
+    el.setAttribute('data-topic', card.topic);
+
+    const sourcesHtml = card.sources.map(s => `<span class="source-pill">${s}</span>`).join('');
+    el.innerHTML = `
+      <div class="tier-head">
+        <div class="topic-row">
+          <span class="kicker"><span class="num">${fmtId(card.id)}</span>${card.readMin} min read</span>
+          <span class="topic-tag" data-topic="${topicLabel(card.topic)}" data-handle="card-topic" data-testid="card-topic">${topicLabel(card.topic)}</span>
+        </div>
+        <h2 class="headline" data-handle="card-headline" data-testid="card-headline" data-testid="feed-card-title">${card.headline}</h2>
+      </div>
+      <p class="summary" data-handle="card-summary" data-testid="card-summary">${card.summary}</p>
+      <div class="tier-meta">
+        <div class="source-row" data-handle="source-chain" data-testid="source-chain">
+          ${sourcesHtml}
+          <span class="timestamp" data-handle="card-timestamp" data-testid="card-timestamp">${card.time}</span>
+        </div>
+        <div class="kbd-row" data-handle="card-kbd-row" data-testid="card-kbd-row">
+          <span class="kbd">←</span> Left <span class="sep">/</span>
+          <span class="kbd">⏎</span> Enter <span class="sep">/</span>
+          <span class="kbd">→</span> Right
+        </div>
+      </div>
+    `;
+    return el;
+  }
+
+  function advance(direction){
+    if (state.exiting || state.queue.length === 0) return;
+    state.exiting = true;
+    const top = deck.querySelector('.card[data-pos="0"]');
+    if (!top){ state.exiting = false; return; }
+    top.setAttribute('data-exit', direction === 'save' ? 'right' : 'left');
+    stage.classList.add(direction === 'save' ? 'glow-right' : 'glow-left');
+
+    setTimeout(() => {
+      stage.classList.remove('glow-right','glow-left');
+      state.queue.shift();
+      state.seen += 1;
+      if (direction === 'save') state.saved += 1;
+      else state.dismissed += 1;
+
+      // Announce card advance to live region for screen readers
+      const nextTitle = state.queue[0]?.headline || 'deck empty';
+      const truncatedTitle = nextTitle.length > 80 ? nextTitle.substring(0, 77) + '...' : nextTitle;
+      const announcement = direction === 'save'
+        ? 'Saved. Next: ' + truncatedTitle
+        : 'Dismissed. Next: ' + truncatedTitle;
+      document.getElementById('card-advance-live').textContent = announcement;
+
+      render();
+      state.exiting = false;
+    }, 320);
+  }
+
+  // Extended body paragraphs per card — derived from summary, tone-matched
+  const BODY = {
+    1: [
+      "The release, posted to a personal Hugging Face account on Saturday and confirmed by two researchers familiar with the project, lands without a paper or blog post — the company has not formally acknowledged the model.",
+      "Benchmark numbers circulated in private channels place it at 47.2 on AIME 2024 and 78.9 on MATH, within a percentage point of GPT-4 Turbo while running at roughly 40 tokens per second on an M3 MacBook Pro.",
+      "If the figures hold under independent replication, the local-vs-hosted gap that has defined frontier reasoning for two years would close meaningfully in a single weekend."
+    ],
+    2: [
+      "After eighteen months of negotiation, the directive cleared its final trilogue on Saturday evening in Brussels. The strict-liability provision applies to credit scoring, hiring, biometric identification, and law-enforcement decision-support — categories already designated high-risk under the AI Act.",
+      "Providers will carry the burden of proof in civil cases alleging algorithmic harm; an 18-month implementation period gives compliance teams runway through late 2027.",
+      "The US trade representative issued a brief statement Sunday morning calling the framework \"a meaningful divergence from emerging international norms\" and signaling consultations with member states."
+    ],
+    3: [
+      "The yen touched 158.21 against the dollar shortly after the Tokyo open before retracing two full yen in under twenty minutes — a move traders attributed to suspected MOF intervention, though governor Ueda would not confirm.",
+      "The Topix closed the morning session down 1.4%, paring earlier losses as exporters caught a bid on the weaker currency. Bond markets repriced the July policy meeting: overnight index swaps now imply a 68% chance of a 25bp hike, up from 41% Friday.",
+      "Strategists at Nomura and SMBC Nikko flagged the 160 level as the next likely intervention trigger if the dollar pushes higher this week."
+    ],
+    4: [
+      "JWST's NIRSpec instrument captured the spectrum across three transits in March and April. Water vapor and methane lines emerged at high confidence; the dimethyl sulfide signature — long considered a possible biomarker — sits at roughly 2-sigma, well below the threshold for a confirmed detection.",
+      "K2-18b orbits a red dwarf 124 light-years from Earth in the constellation Leo. At eight Earth masses, it falls in the sub-Neptune class — too large to be a rocky world, possibly hosting a deep liquid water ocean beneath a hydrogen envelope.",
+      "Two further transit observations are scheduled before September. The team has been deliberately conservative in public framing, citing a 2023 episode in which an unrelated DMS claim drew criticism."
+    ],
+    5: [
+      "The two-day summit opens Monday in Nusantara's still-incomplete administrative core, marking the first head-of-state gathering hosted by the new capital. Indonesian president Prabowo Subianto framed the venue as proof that the $33 billion project is on track for its 2027 milestone.",
+      "Critics inside parliament point out that only 12 of 47 ministries have actually relocated staff, and that Jakarta — sinking an average 17 centimeters per year due to groundwater extraction — remains the de facto center of government.",
+      "Singaporean and Malaysian delegations confirmed attendance late Saturday; Thailand sent a junior minister, a soft signal of ongoing tension over the Mekong dam dispute."
+    ],
+    6: [
+      "The takedowns, executed in batches between May 12 and 16, primarily affected emulator stores, torrent clients, and a handful of adult-content sideloading marketplaces. Affected developers received notarization-revocation notices citing updated fee structures and the revised review checklist.",
+      "The European Commission opened a fresh non-compliance probe the same day, focused on whether Apple's notarization terms — including a per-install fee for high-volume apps — constitute a continuing breach of DMA obligations.",
+      "Apple, in a statement, said the changes \"bring sideloaded distribution into closer alignment with App Store security standards.\" Three of the affected developers told 9to5Mac they will appeal."
+    ],
+    7: [
+      "Microsoft, Meta, Amazon, and Google together account for an estimated 53% of Nvidia's data-center revenue, according to a Citi note circulated to clients Saturday. The figure is up from 41% a year earlier and 28% in 2023.",
+      "Citi analyst Atif Malik downgraded the broader AI-hardware supply chain to neutral, citing a high probability that hyperscaler capital expenditure normalizes by 2027 as the largest training clusters reach full deployment.",
+      "The note stops short of downgrading Nvidia itself, but flags customer concentration as \"a structural risk that the current valuation does not fully reflect.\" Nvidia closed Friday at $4.06 trillion in market cap."
+    ],
+    8: [
+      "Argentina's lower house passed the bill at 4:17 a.m. local time after a nineteen-hour session marked by repeated procedural objections from the Peronist opposition. The reform indexes future pension increases to consumer inflation rather than nominal wage growth and raises the retirement age from 65 to 68 across three phases.",
+      "Government modelers project annual savings of 1.4% of GDP by 2028, a figure independent economists have called optimistic. Inflation breakevens eased 80 basis points in overnight trading on the parallel peso market.",
+      "The CGT trade-union federation has called a 48-hour general strike beginning Wednesday. Police deployed water cannon outside Congress as the vote concluded; nine arrests were reported."
+    ]
+  };
+
+  let lastFocus = null;
+  const scrim = document.querySelector('[data-handle="reader-scrim"]');
+
+  function openTop(){
+    const top = state.queue[0];
+    if (!top) return;
+    lastFocus = document.activeElement;
+
+    document.querySelector('[data-handle="reader-num"]').textContent = fmtId(top.id);
+    document.querySelector('[data-handle="reader-topic"]').textContent = topicLabel(top.topic);
+    document.querySelector('[data-handle="reader-readtime"]').textContent = `${top.readMin} min read`;
+    document.querySelector('[data-handle="reader-headline"]').textContent = top.headline;
+    document.querySelector('[data-handle="reader-lede"]').textContent = top.summary;
+
+    const prose = document.querySelector('[data-handle="reader-prose"]');
+    const paragraphs = BODY[top.id] || [top.summary];
+    prose.innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
+
+    const sources = document.querySelector('[data-handle="reader-sources"]');
+    sources.innerHTML = top.sources.map(s => `<span class="source-pill">${s}</span>`).join('')
+      + `<span class="timestamp">${top.time}</span>`;
+
+    scrim.dataset.open = 'true';
+    scrim.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => {
+      document.querySelector('[data-handle="reader-close"]').focus();
+    });
+  }
+
+  function closeReader(){
+    if (scrim.dataset.open !== 'true') return;
+    scrim.dataset.open = 'false';
+    scrim.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  scrim.addEventListener('click', (e) => {
+    if (e.target === scrim) closeReader();
+  });
+  document.querySelector('[data-handle="reader-close"]').addEventListener('click', closeReader);
+  document.querySelector('[data-handle="reader-btn-dismiss"]').addEventListener('click', () => {
+    closeReader();
+    advance('dismiss');
+  });
+  document.querySelector('[data-handle="reader-btn-save"]').addEventListener('click', () => {
+    closeReader();
+    advance('save');
+  });
+
+  // Edge glow on hover halves of the stage
+  stage.addEventListener('mousemove', (e) => {
+    const rect = stage.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const half = rect.width / 2;
+    stage.classList.toggle('glow-left', x < half * 0.4);
+    stage.classList.toggle('glow-right', x > rect.width - half * 0.4);
+  });
+  stage.addEventListener('mouseleave', () => {
+    stage.classList.remove('glow-left','glow-right');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input,textarea')) return;
+    const readerOpen = scrim.dataset.open === 'true';
+    if (e.key === 'Escape' && readerOpen){ e.preventDefault(); closeReader(); return; }
+    if (readerOpen) return;
+    if (e.key === 'ArrowLeft'){ e.preventDefault(); stage.classList.add('glow-left'); advance('dismiss'); }
+    else if (e.key === 'ArrowRight'){ e.preventDefault(); stage.classList.add('glow-right'); advance('save'); }
+    else if (e.key === 'Enter'){ e.preventDefault(); openTop(); }
+  });
+
+  $('[data-handle="btn-dismiss"]').addEventListener('click', () => advance('dismiss'));
+  $('[data-handle="btn-save"]').addEventListener('click', () => advance('save'));
+  $('[data-handle="btn-open"]').addEventListener('click', openTop);
+
+  render();
+})();
+</script>
+</body>
+</html>

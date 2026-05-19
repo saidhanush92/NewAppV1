@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>TheVerge</title>
+    <link>https://www.theverge.com</link>
+    <description>Technology, science, art and culture</description>
+    <item>
+      <title>New iPhone Model Spotted in FCC Filing</title>
+      <link>https://www.theverge.com/2026/5/17/iphone-fcc?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=tech</link>
+      <description>An unannounced iPhone model appeared in FCC filings this week.</description>
+      <pubDate>Sun, 17 May 2026 10:00:00 +0000</pubDate>
+      <guid>https://www.theverge.com/2026/5/17/iphone-fcc</guid>
+    </item>
+    <item>
+      <title>Meta Announces VR Headset With Eye Tracking</title>
+      <link>https://www.theverge.com/2026/5/17/meta-vr-headset?fbclid=abc123&amp;gclid=def456</link>
+      <description>Meta is preparing a new VR headset with advanced eye tracking technology.</description>
+      <pubDate>Sun, 17 May 2026 11:00:00 +0000</pubDate>
+      <guid>https://www.theverge.com/2026/5/17/meta-vr-headset</guid>
+    </item>
+  </channel>
+</rss>

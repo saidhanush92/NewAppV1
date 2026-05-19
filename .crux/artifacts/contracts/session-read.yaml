@@ -1,0 +1,23 @@
+id: contract://session-read
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [auth-session]
+consumers: [app-shell, user-prefs, feed-api, saved-api]
+shape:
+  selectors:
+    "session.user.id": "string | null"
+    "session.user.email": "string | null"
+    "session.expiresAt": "ISO8601 | null"
+  request:
+    readSession:
+      cookie: "string"
+  response:
+    readSession:
+      session: "Session | null"
+errors:
+  - SessionExpiredError
+  - SessionNotFoundError
+bindings:
+  typescript:
+    symbol: "@server/auth/session#readSession"

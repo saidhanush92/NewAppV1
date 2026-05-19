@@ -1,0 +1,18 @@
+id: contract://routing-mount
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [routing]
+consumers: [app-shell]
+shape:
+  commands:
+    mount:
+      slot: "ReactNode"
+    navigate:
+      route: "string"
+      params: "Record<string,string> | undefined"
+  selectors:
+    "route.current": "string"
+bindings:
+  typescript:
+    symbol: "@app/routing#RoutingProvider"

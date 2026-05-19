@@ -1,0 +1,196 @@
+schema_version: 1
+module: feed-api
+
+fixtures:
+  # -------------------------------------------------------------------------
+  # FR-FEED-1 — Public API completeness
+  # -------------------------------------------------------------------------
+  - id: fr-feed-1-exports-present
+    ac_id: FR-FEED-1
+    class: positive
+    description: All public_api symbols (fetchCandidates, fetchArticleById, logRageDismissEvent, getRageDismissAggregateByTopic, buildFeedQuery, FeedQueryError, UnauthorizedFeedAccess) are importable and correctly typed
+
+  - id: fr-feed-1-unauthorized-feed-access-shape
+    ac_id: FR-FEED-1
+    class: positive
+    description: UnauthorizedFeedAccess has statusHint=401 and is an Error subclass
+
+  # -------------------------------------------------------------------------
+  # AC-9 — Selected topics persist and feed filters by those topics
+  # -------------------------------------------------------------------------
+  - id: ac9-feed-filters-by-user-topics
+    ac_id: AC-9
+    class: positive
+    description: fetchCandidates only returns articles tagged with the user's selected topics; articles with non-matching topics are absent
+
+  - id: ac9-non-topic-article-excluded
+    ac_id: AC-9
+    class: negative
+    description: Article tagged 'sports' is not returned when user's topics are ['tech']
+
+  # -------------------------------------------------------------------------
+  # AC-18 — Duplicates excluded from every user's feed
+  # -------------------------------------------------------------------------
+  - id: ac18-duplicate-article-excluded
+    ac_id: AC-18
+    class: negative
+    description: Article with is_duplicate=true never appears in fetchCandidates output
+
+  - id: ac18-canonical-article-present
+    ac_id: AC-18
+    class: positive
+    description: Canonical (non-duplicate) article with matching topic appears alongside duplicate exclusion verification
+
+  # -------------------------------------------------------------------------
+  # AC-23 — Feed excludes saved + dismissed + summary_failed
+  # -------------------------------------------------------------------------
+  - id: ac23-saved-article-excluded
+    ac_id: AC-23
+    class: negative
+    description: Article saved by the user is excluded from fetchCandidates output
+
+  - id: ac23-dismissed-article-excluded-left-join
+    ac_id: AC-23
+    class: negative
+    description: Dismissed article is excluded via LEFT JOIN — article present in DB and matching topics but absent from feed output (exercises LEFT JOIN pattern, not post-filter)
+
+  - id: ac23-dismissed-user-scoped
+    ac_id: AC-23
+    class: positive
+    description: Dismissed article for user A still appears in user B's feed (dismissal is user-scoped)
+
+  - id: ac23-summary-failed-excluded
+    ac_id: AC-23
+    class: negative
+    description: Article with summary_failed=true is excluded from fetchCandidates
+
+  - id: ac23-combined-exclusions
+    ac_id: AC-23
+    class: negative
+    description: Combination of 5 saved + 12 dismissed + 2 summary_failed articles are all excluded; only 11 eligible articles remain
+
+  # -------------------------------------------------------------------------
+  # AC-25 — Left-swipe permanently dismisses; article excluded from feed
+  # -------------------------------------------------------------------------
+  - id: ac25-dismiss-excludes-from-subsequent-queries
+    ac_id: AC-25
+    class: negative
+    description: Article dismissed via dismiss() does not appear in any subsequent fetchCandidates call for that user
+
+  - id: ac25-dismiss-persists-across-multiple-fetches
+    ac_id: AC-25
+    class: negative
+    description: Dismissal persists across three consecutive fetchCandidates calls (not re-served)
+
+  - id: ac25-rate-limiter-allowed
+    ac_id: AC-25
+    class: positive
+    description: fetchCandidates proceeds and calls checkRateLimit with correct args when rate-limiter stub returns allowed=true
+
+  - id: ac25-rate-limiter-blocked
+    ac_id: AC-25
+    class: negative
+    description: fetchCandidates throws FeedQueryError when rate-limiter stub returns allowed=false
+
+  # -------------------------------------------------------------------------
+  # AC-27 — Prefetch contract: first fetch returns ≤10 candidates
+  # -------------------------------------------------------------------------
+  - id: ac27-returns-at-most-10-items
+    ac_id: AC-27
+    class: positive
+    description: fetchCandidates returns at most 10 items when 15 eligible articles exist
+
+  - id: ac27-feedpage-shape
+    ac_id: AC-27
+    class: positive
+    description: FeedPage result has items array and nextCursor field; each item exposes id, title, source, publishedAt, summary, topicTags
+
+  # -------------------------------------------------------------------------
+  # AC-28 — Prefetch failure / cursor contract for retry banner
+  # -------------------------------------------------------------------------
+  - id: ac28-cursor-null-on-last-page
+    ac_id: AC-28
+    class: positive
+    description: fetchCandidates returns nextCursor=null when total candidates fit in one page (≤10)
+
+  - id: ac28-cursor-non-null-when-more-exist
+    ac_id: AC-28
+    class: positive
+    description: fetchCandidates returns non-null nextCursor when 12+ eligible articles exist
+
+  - id: ac28-cursor-no-overlap
+    ac_id: AC-28
+    class: positive
+    description: Two consecutive pages fetched with cursor contain no overlapping article ids
+
+  # -------------------------------------------------------------------------
+  # AC-29 — Empty state differentiates "all caught up" vs "broaden topics"
+  # -------------------------------------------------------------------------
+  - id: ac29-empty-no-articles-for-topics
+    ac_id: AC-29
+    class: edge
+    description: fetchCandidates returns emptyReason='no-articles-for-topics' when no articles with the user's selected topics exist in DB
+
+  - id: ac29-empty-all-swiped
+    ac_id: AC-29
+    class: edge
+    description: fetchCandidates returns emptyReason='all-swiped' when articles exist for the user's topics but all have been dismissed
+
+  # -------------------------------------------------------------------------
+  # AC-31 — Un-save makes article re-eligible for feed
+  # -------------------------------------------------------------------------
+  - id: ac31-unsave-re-eligibility
+    ac_id: AC-31
+    class: positive
+    description: Article saved then unsaved re-appears in fetchCandidates output
+
+  - id: ac31-unsave-then-dismiss-still-excluded
+    ac_id: AC-31
+    class: negative
+    description: Article saved, unsaved, then dismissed is still excluded (dismiss takes precedence over un-save re-eligibility)
+
+  # -------------------------------------------------------------------------
+  # AC-36 — Topic change propagates to next feed query
+  # -------------------------------------------------------------------------
+  - id: ac36-add-topic-articles-appear
+    ac_id: AC-36
+    class: positive
+    description: After adding 'science' to topics, science-tagged articles appear in the next fetchCandidates call
+
+  - id: ac36-remove-topic-articles-absent
+    ac_id: AC-36
+    class: negative
+    description: After removing a topic from user prefs, articles tagged only with that topic no longer appear in feed
+
+  # -------------------------------------------------------------------------
+  # AC-ANALYTICS-1 — Rage-dismiss events logged and aggregated by topic
+  # -------------------------------------------------------------------------
+  - id: ac-analytics-1-rage-dismiss-true
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: logRageDismissEvent with deltaMs=1800 (< 2000ms threshold) persists swipe_events row with rage_dismiss=true
+
+  - id: ac-analytics-1-rage-dismiss-false
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: logRageDismissEvent with deltaMs=2500 (>= 2000ms threshold) persists swipe_events row with rage_dismiss=false
+
+  - id: ac-analytics-1-delta-ms-stored
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: logRageDismissEvent stores the exact deltaMs value in the persisted row
+
+  - id: ac-analytics-1-aggregate-shape
+    ac_id: AC-ANALYTICS-1
+    class: positive
+    description: getRageDismissAggregateByTopic returns TopicRageRate[] with topic:string and rageRate:number(0..1) fields; tech rate is 0.75 for 3 rage out of 4 total dismisses
+
+  - id: ac-analytics-1-aggregate-empty
+    ac_id: AC-ANALYTICS-1
+    class: edge
+    description: getRageDismissAggregateByTopic returns empty array when user has no swipe events
+
+  - id: ac-analytics-1-user-scoped
+    ac_id: AC-ANALYTICS-1
+    class: negative
+    description: getRageDismissAggregateByTopic is scoped per user; user A's events do not appear in user B's rates

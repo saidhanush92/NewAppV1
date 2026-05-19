@@ -1,0 +1,176 @@
+schema_version: 1
+module: onboarding-ui
+fixtures:
+  # ── FR-ONB-1 — Shell renders at /onboarding ─────────────────────────────────
+  - id: fr-onb-1-screen-onboarding-renders
+    ac_id: FR-ONB-1
+    class: positive
+    description: screen-onboarding root container renders on mount
+
+  - id: fr-onb-1-screen-has-content
+    ac_id: FR-ONB-1
+    class: positive
+    description: screen-onboarding has non-empty visible content
+
+  - id: fr-onb-1-topics-grid-inside-screen
+    ac_id: FR-ONB-1
+    class: positive
+    description: onboarding-topics grid renders inside screen-onboarding
+
+  - id: fr-onb-1-continue-inside-screen
+    ac_id: FR-ONB-1
+    class: positive
+    description: onboarding-continue button renders inside screen-onboarding
+
+  - id: fr-onb-1-hint-inside-screen
+    ac_id: FR-ONB-1
+    class: positive
+    description: onboarding-hint renders inside screen-onboarding
+
+  # ── AC-7 — All topic handles render ─────────────────────────────────────────
+  - id: ac-7-topic-tech-renders
+    ac_id: AC-7
+    class: positive
+    description: topic-tech button renders inside onboarding-topics grid
+
+  - id: ac-7-topic-business-renders
+    ac_id: AC-7
+    class: positive
+    description: topic-business button renders inside onboarding-topics grid
+
+  - id: ac-7-topic-world-renders
+    ac_id: AC-7
+    class: positive
+    description: topic-world button renders inside onboarding-topics grid
+
+  - id: ac-7-topic-science-renders
+    ac_id: AC-7
+    class: positive
+    description: topic-science button renders inside onboarding-topics grid
+
+  - id: ac-7-topic-sports-renders
+    ac_id: AC-7
+    class: positive
+    description: topic-sports button renders inside onboarding-topics grid
+
+  - id: ac-7-all-topics-have-labels
+    ac_id: AC-7
+    class: positive
+    description: All five topic buttons have non-empty visible label text
+
+  - id: ac-7-all-topics-are-buttons
+    ac_id: AC-7
+    class: positive
+    description: All five topic elements are button elements for accessibility
+
+  - id: ac-7-topic-unselected-on-init
+    ac_id: AC-7
+    class: negative
+    description: topic-tech has aria-pressed false or absent on initial render
+
+  - id: ac-7-topic-selected-after-click
+    ac_id: AC-7
+    class: positive
+    description: Clicking topic-tech sets aria-pressed=true on that button
+
+  - id: ac-7-topic-deselects-on-second-click
+    ac_id: AC-7
+    class: positive
+    description: Clicking topic-tech twice returns aria-pressed to false/absent
+
+  - id: ac-7-selection-isolated-per-topic
+    ac_id: AC-7
+    class: positive
+    description: Selecting topic-tech does not change aria-pressed on topic-sports
+
+  - id: ac-7-hint-has-non-empty-text
+    ac_id: AC-7
+    class: positive
+    description: onboarding-hint contains non-empty guidance text before any selection
+
+  - id: ac-7-banner-renders-when-incomplete
+    ac_id: AC-7
+    class: positive
+    description: onboarding-banner renders when onboardingComplete prop is false
+
+  - id: ac-7-banner-hidden-when-complete
+    ac_id: AC-7
+    class: negative
+    description: onboarding-banner is absent when onboardingComplete prop is true
+
+  - id: ac-7-banner-has-content
+    ac_id: AC-7
+    class: positive
+    description: onboarding-banner has non-empty visible text content
+
+  # ── AC-8 — Continue gate ─────────────────────────────────────────────────────
+  - id: ac-8-continue-disabled-initially
+    ac_id: AC-8
+    class: negative
+    description: onboarding-continue is disabled on initial render with no selection
+
+  - id: ac-8-continue-enabled-after-one-selection
+    ac_id: AC-8
+    class: positive
+    description: onboarding-continue becomes enabled after selecting one topic
+
+  - id: ac-8-continue-disabled-after-deselect-all
+    ac_id: AC-8
+    class: negative
+    description: onboarding-continue is disabled again after deselecting the only selected topic
+
+  - id: ac-8-continue-enabled-with-remaining-selection
+    ac_id: AC-8
+    class: positive
+    description: Continue stays enabled when one of two selected topics is deselected
+
+  - id: ac-8-continue-is-button-element
+    ac_id: AC-8
+    class: positive
+    description: onboarding-continue is a button element for accessibility
+
+  # ── AC-9 — Saving topics and navigation ──────────────────────────────────────
+  - id: ac-9-saves-single-topic
+    ac_id: AC-9
+    class: positive
+    description: saveInitialTopics called with userId and selected topic on continue
+
+  - id: ac-9-saves-multiple-topics
+    ac_id: AC-9
+    class: positive
+    description: saveInitialTopics receives all selected topics when multiple are chosen
+
+  - id: ac-9-no-save-when-disabled
+    ac_id: AC-9
+    class: negative
+    description: saveInitialTopics not called when continue is clicked while disabled
+
+  - id: ac-9-navigates-after-save
+    ac_id: AC-9
+    class: positive
+    description: router.push called with "/" after saveInitialTopics resolves
+
+  - id: ac-9-no-nav-before-save
+    ac_id: AC-9
+    class: positive
+    description: router.push not called until saveInitialTopics resolves (async gate)
+
+  - id: ac-9-deselected-topics-excluded
+    ac_id: AC-9
+    class: negative
+    description: Deselected topics are not included in saveInitialTopics payload
+
+  - id: ac-9-banner-hides-on-complete
+    ac_id: AC-9
+    class: positive
+    description: onboarding-banner disappears when onboardingComplete prop flips to true
+
+  - id: ac-9-banner-stays-on-incomplete
+    ac_id: AC-9
+    class: positive
+    description: onboarding-banner remains visible when onboardingComplete stays false
+
+  - id: ac-9-rejection-no-nav-error-shown
+    ac_id: AC-9
+    class: negative
+    description: When saveInitialTopics rejects, router.push is NOT called and error region appears

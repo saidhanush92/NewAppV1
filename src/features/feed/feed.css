@@ -1,0 +1,307 @@
+/* Feed surface — broadsheet card stack, action row, empty states */
+
+.swipe-deck {
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 36px 0 12px;
+  min-height: 660px;
+}
+
+.deck-card-count {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ============ CARD ============ */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 36px 38px 28px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  cursor: pointer;
+  width: min(720px, 100%);
+  margin: 0 auto;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.card:hover {
+  transform: translateY(-1px);
+}
+.card:focus-visible {
+  outline-offset: 4px;
+}
+
+.card-topic-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-kicker {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-topic {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  color: var(--ink);
+  background: var(--paper);
+  white-space: nowrap;
+}
+
+.card-headline {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.card-summary {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  margin: 0;
+  background: color-mix(in oklch, var(--ink) 4%, var(--paper));
+  padding: 12px 16px;
+  border-radius: 3px;
+  text-wrap: pretty;
+}
+.card-summary::before {
+  content: "AI SUMMARY";
+  display: block;
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-soft);
+}
+.card-source-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.source-pill {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: var(--chip);
+  border-radius: 2px;
+  padding: 3px 7px;
+}
+.card-timestamp {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ ACTION ROW ============ */
+.actions {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  width: min(720px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+.ghost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.ghost:hover {
+  transform: translateY(-1px);
+}
+.ghost[data-action="dismiss"]:hover {
+  border-color: var(--charcoal);
+  color: var(--charcoal);
+  background: oklch(94% 0 0);
+}
+.ghost[data-action="open"]:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.ghost[data-action="save"]:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+  background: oklch(98% 0.02 25);
+}
+
+@media (max-width: 768px) {
+  .ghost {
+    min-height: 44px;
+  }
+  .stage {
+    padding: 24px 0 0;
+    min-height: 520px;
+  }
+  .card {
+    padding: 22px 22px 18px;
+  }
+}
+
+/* ============ EMPTY ============ */
+.feed-empty {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  padding: 60px 24px;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 20px;
+  text-align: center;
+  border: 1px dashed var(--rule);
+  border-radius: 6px;
+  min-height: 420px;
+}
+.feed-empty small {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.feed-empty button {
+  margin-top: 8px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  padding: 12px 22px;
+  cursor: pointer;
+}
+
+/* Onboarding banner / gesture overlay */
+.feed-onboarding-banner {
+  background: color-mix(in oklch, var(--signal) 6%, var(--paper));
+  border: 1px solid var(--signal);
+  padding: 14px 18px;
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--signal-ink);
+  margin-bottom: 18px;
+}
+
+.feed-gesture-overlay {
+  position: fixed;
+  inset: 0;
+  background: oklch(14% 0 0 / 0.55);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: pointer;
+}
+
+.feed-prefetch-banner {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  padding: 10px;
+}
+
+.feed-undo-toast {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--charcoal);
+  color: var(--paper);
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.feed-undo-toast button {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--paper);
+  color: var(--paper);
+  padding: 4px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}

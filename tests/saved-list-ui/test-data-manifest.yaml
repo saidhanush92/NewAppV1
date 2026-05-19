@@ -1,0 +1,180 @@
+schema_version: 1
+module: saved-list-ui
+fixtures:
+  # ── AC-30 — Saved list shows all right-swiped articles newest-first ──────────
+
+  - id: ac-30-screen-saved-mounts
+    ac_id: AC-30
+    class: positive
+    description: screen-saved testid renders as root container on mount
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-30-saved-list-renders
+    ac_id: AC-30
+    class: positive
+    description: saved-list testid renders containing article rows
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-30-saved-row-per-article
+    ac_id: AC-30
+    class: positive
+    description: One saved-row testid rendered for each article in getSavedPage result
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-30-article-title-in-row
+    ac_id: AC-30
+    class: positive
+    description: Article title text visible inside each saved-row
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-30-newest-first-order
+    ac_id: AC-30
+    class: positive
+    description: saved-row order matches newest-first order returned by getSavedPage
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-30-getsavedpage-called-with-userid
+    ac_id: AC-30
+    class: positive
+    description: getSavedPage invoked with userId on component mount
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-30-empty-list-no-rows
+    ac_id: AC-30
+    class: negative
+    description: No saved-row elements when getSavedPage returns empty items
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-30-pagination-sentinel-visible
+    ac_id: AC-30
+    class: positive
+    description: saved-list-sentinel renders when getSavedPage returns a non-null nextCursor
+    path: tests/saved-list-ui/SavedListSentinel.unit.test.tsx
+
+  - id: ac-30-pagination-sentinel-triggers-fetch
+    ac_id: AC-30
+    class: positive
+    description: Sentinel intersection calls getSavedPage with the cursor value
+    path: tests/saved-list-ui/SavedListSentinel.unit.test.tsx
+
+  - id: ac-30-pagination-appends-rows
+    ac_id: AC-30
+    class: positive
+    description: Second page articles appended to saved-list after sentinel triggers
+    path: tests/saved-list-ui/SavedListSentinel.unit.test.tsx
+
+  - id: ac-30-sentinel-non-intersection-no-fetch
+    ac_id: AC-30
+    class: negative
+    description: getSavedPage not called again when sentinel isIntersecting is false
+    path: tests/saved-list-ui/SavedListSentinel.unit.test.tsx
+
+  # ── AC-31 — Removing from Saved is un-save ───────────────────────────────────
+
+  - id: ac-31-unsave-button-per-row
+    ac_id: AC-31
+    class: positive
+    description: One unsave-button testid rendered inside each saved-row
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-31-unsave-button-click-calls-api
+    ac_id: AC-31
+    class: positive
+    description: Clicking unsave-button calls unsaveArticle(userId, articleId)
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-31-unsave-removes-row
+    ac_id: AC-31
+    class: positive
+    description: Clicked article row removed from saved-list after unsaveArticle resolves
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-31-unsave-button-is-button-tag
+    ac_id: AC-31
+    class: positive
+    description: unsave-button renders as a button element for keyboard accessibility
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-31-unsave-no-double-call
+    ac_id: AC-31
+    class: negative
+    description: unsaveArticle called exactly once; row gone prevents second click
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  # ── AC-32 — Tapping a Saved row opens article detail ─────────────────────────
+
+  - id: ac-32-row-tap-navigates
+    ac_id: AC-32
+    class: positive
+    description: Clicking saved-row navigates to /article/[articleId] via router.push
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-32-row-tap-uses-exact-id
+    ac_id: AC-32
+    class: positive
+    description: router.push called with exact articleId (no truncation or transformation)
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: ac-32-row-tap-does-not-unsave
+    ac_id: AC-32
+    class: negative
+    description: Tapping a saved-row does not trigger unsaveArticle
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  # ── FR-SAVED-1 — Saved list renders empty state and pagination contract ───────
+
+  - id: fr-saved-1-screen-saved-empty
+    ac_id: FR-SAVED-1
+    class: positive
+    description: screen-saved renders even when saved list is empty
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: fr-saved-1-no-rows-empty
+    ac_id: FR-SAVED-1
+    class: negative
+    description: No saved-row or unsave-button elements when list is empty
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: fr-saved-1-error-graceful
+    ac_id: FR-SAVED-1
+    class: edge
+    description: screen-saved still renders when getSavedPage rejects (network error)
+    path: tests/saved-list-ui/SavedListScreen.unit.test.tsx
+
+  - id: fr-saved-1-sentinel-absent-no-cursor
+    ac_id: FR-SAVED-1
+    class: negative
+    description: saved-list-sentinel absent when nextCursor is null (last page)
+    path: tests/saved-list-ui/SavedListSentinel.unit.test.tsx
+
+  - id: fr-saved-1-sentinel-removed-after-last-page
+    ac_id: FR-SAVED-1
+    class: positive
+    description: saved-list-sentinel removed after paginating to the final page
+    path: tests/saved-list-ui/SavedListSentinel.unit.test.tsx
+
+  # ── Journey fixtures ──────────────────────────────────────────────────────────
+
+  - id: journey-view-saved-list
+    ac_id: AC-30
+    class: positive
+    description: Full view-saved-list flow — screen-saved → saved-list → saved-row display
+    path: tests/saved-list-ui/saved-list.journey.test.tsx
+
+  - id: journey-unsave-article-flow
+    ac_id: AC-31
+    class: positive
+    description: Full unsave-article-flow — unsave-button click → unsaveArticle → row removal
+    path: tests/saved-list-ui/saved-list.journey.test.tsx
+
+  - id: journey-open-saved-article
+    ac_id: AC-32
+    class: positive
+    description: Full open-saved-article journey — saved-row tap → router.push /article/id
+    path: tests/saved-list-ui/saved-list.journey.test.tsx
+
+  - id: journey-paginate-saved-list
+    ac_id: FR-SAVED-1
+    class: positive
+    description: Full paginate-saved-list journey — sentinel → getSavedPage cursor → rows appended → sentinel removed
+    path: tests/saved-list-ui/saved-list.journey.test.tsx

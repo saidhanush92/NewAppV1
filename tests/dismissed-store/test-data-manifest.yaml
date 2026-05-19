@@ -1,0 +1,187 @@
+schema_version: 1
+module: dismissed-store
+
+fixtures:
+  # ---------------------------------------------------------------------------
+  # AC-25 — Users can dismiss articles; dismissed articles do not reappear
+  # ---------------------------------------------------------------------------
+
+  - id: ac25-dismiss-article-appears-in-dismissed-list
+    ac_id: AC-25
+    class: positive
+    description: >
+      getDismissedIds returns the articleId immediately after dismiss is called,
+      proving the dismissal is persisted and the article will be filtered from
+      subsequent feed queries.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac25-empty-dismissed-list-before-any-dismiss
+    ac_id: AC-25
+    class: positive
+    description: >
+      getDismissedIds returns an empty array when the user has not dismissed any
+      articles, proving the initial state is clean.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac25-multiple-dismissed-articles-all-returned
+    ac_id: AC-25
+    class: positive
+    description: >
+      getDismissedIds returns all dismissed articleIds when multiple articles are
+      dismissed, proving the store accumulates dismissals correctly.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac25-dismissed-articles-scoped-per-user
+    ac_id: AC-25
+    class: positive
+    description: >
+      Dismissed articles for one user do not appear in another user's dismissed
+      list, proving per-user isolation is enforced at the database layer.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac25-already-dismissed-error-on-duplicate
+    ac_id: AC-25
+    class: negative
+    description: >
+      dismiss throws AlreadyDismissedError when the same (userId, articleId) pair
+      is dismissed a second time, preventing duplicate rows and providing clear
+      error semantics to the caller.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac25-same-article-different-users-no-conflict
+    ac_id: AC-25
+    class: positive
+    description: >
+      Two different users can each dismiss the same articleId without either call
+      throwing, proving the uniqueness constraint is scoped to (userId, articleId)
+      rather than articleId alone.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac25-other-user-dismissal-invisible-to-querying-user
+    ac_id: AC-25
+    class: negative
+    description: >
+      getDismissedIds for userA does not include an articleId dismissed only by
+      userB, proving cross-user data leakage is absent.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac25-dismiss-non-existent-user-throws-foreign-key-error
+    ac_id: AC-25
+    class: negative
+    description: >
+      dismiss with a non-existent userId throws a foreign key constraint error,
+      preventing dismissals from being recorded for users that do not exist in the
+      system.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac25-get-dismissed-ids-non-existent-user-returns-empty
+    ac_id: AC-25
+    class: positive
+    description: >
+      getDismissedIds with a non-existent userId returns an empty array gracefully
+      without throwing an error, allowing safe queries even for missing users.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  # ---------------------------------------------------------------------------
+  # AC-FEED-DISMISS-UNDO — undo within 5-second grace period
+  # ---------------------------------------------------------------------------
+
+  - id: ac-feed-dismiss-undo-removes-dismissal-within-grace
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: positive
+    description: >
+      undoDismissWithinGrace removes the dismissed article from getDismissedIds
+      when called immediately after dismiss (well within 5-second grace), so the
+      article can reappear in the feed.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac-feed-dismiss-undo-empty-list-after-single-undo
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: positive
+    description: >
+      getDismissedIds returns an empty array after the only dismissed article is
+      undone within the grace period, proving the store is left in a clean state.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac-feed-dismiss-undo-rejected-at-zero-grace
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: negative
+    description: >
+      undoDismissWithinGrace with gracePeriodSec=0 rejects immediately (boundary:
+      zero-second window is already expired at any positive elapsed time), and the
+      article remains in the dismissed list.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac-feed-dismiss-undo-rejected-after-grace-db-seeded
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: negative
+    description: >
+      undoDismissWithinGrace rejects when dismissed_at in Postgres is 10 seconds
+      ago and gracePeriodSec is 5, proving the server enforces the grace-window
+      check against the stored timestamp rather than the call time alone.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac-feed-dismiss-undo-succeeds-at-4s-within-5s-grace
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: edge
+    description: >
+      undoDismissWithinGrace succeeds when dismissed_at is 4 seconds ago and
+      gracePeriodSec is 5 (4 < 5), confirming the just-within-grace boundary
+      is accepted.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac-feed-dismiss-undo-rejected-at-exact-5s-boundary
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: edge
+    description: >
+      undoDismissWithinGrace rejects when dismissed_at is exactly 5 seconds ago
+      and gracePeriodSec is 5 (elapsed == grace), proving the window uses strict
+      less-than comparison (closed boundary is expired).
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac-feed-dismiss-undo-rejects-non-existent-dismissal
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: negative
+    description: >
+      undoDismissWithinGrace throws when the (userId, articleId) pair was never
+      dismissed, preventing silent no-ops that could mask incorrect caller logic.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac-feed-dismiss-undo-scoped-per-user
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: positive
+    description: >
+      undoDismissWithinGrace for userA does not remove userB's dismissal of the
+      same article, proving per-user isolation is maintained through the undo path.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac-feed-dismiss-undo-double-undo-throws-never-dismissed-error
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: negative
+    description: >
+      Attempting undoDismissWithinGrace a second time after a successful first undo
+      throws NeverDismissedError, since the article is no longer in the dismissed
+      table and therefore cannot be undone again logically.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  # ---------------------------------------------------------------------------
+  # AC-25 + AC-FEED-DISMISS-UNDO — full vertical slice
+  # ---------------------------------------------------------------------------
+
+  - id: ac25-full-dismiss-undo-redismiss-cycle
+    ac_id: AC-25
+    class: positive
+    description: >
+      End-to-end cycle: dismiss → verify in list → undo within grace → verify
+      removed → re-dismiss → verify in list. Exercises both AC-25 and
+      AC-FEED-DISMISS-UNDO in a single integration flow.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts
+
+  - id: ac-feed-dismiss-undo-stale-dismissal-remains-after-failed-undo
+    ac_id: AC-FEED-DISMISS-UNDO
+    class: negative
+    description: >
+      A dismissal seeded 10 seconds in the past remains in the dismissed list
+      after an undo attempt that is rejected due to the expired grace window,
+      confirming the store is not mutated on a rejected undo.
+    path: tests/dismissed-store/dismissed-store.integration.test.ts

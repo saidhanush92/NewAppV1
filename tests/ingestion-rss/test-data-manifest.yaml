@@ -1,0 +1,350 @@
+schema_version: 1
+module: ingestion-rss
+fixtures:
+  # ── AC-10: Scheduled ingestion — fetchBatch callable and returns results ──────
+
+  - id: fetch-batch-happy-path-returns-array
+    ac_id: AC-10
+    class: positive
+    description: fetchBatch with mocked 200 RSS response returns non-empty items array
+
+  - id: fetch-batch-happy-path-calls-fetch
+    ac_id: AC-10
+    class: positive
+    description: fetchBatch calls the global fetch function at least once
+
+  - id: fetch-batch-issues-get-request
+    ac_id: AC-10
+    class: positive
+    description: fetchBatch issues a GET request (no request body) to each RSS feed URL
+
+  - id: fetch-batch-requests-http-url
+    ac_id: AC-10
+    class: positive
+    description: fetchBatch requests URLs that begin with http:// or https://
+
+  - id: fetch-batch-http-500-throws-rss-fetch-error
+    ac_id: AC-10
+    class: negative
+    description: fetchBatch throws RssFetchError when the RSS feed endpoint returns HTTP 500
+
+  - id: fetch-batch-http-503-throws-rss-fetch-error
+    ac_id: AC-10
+    class: negative
+    description: fetchBatch throws RssFetchError when the RSS feed endpoint returns HTTP 503
+
+  - id: fetch-batch-network-rejection-throws-rss-fetch-error
+    ac_id: AC-10
+    class: negative
+    description: fetchBatch throws RssFetchError when fetch() rejects with a network TypeError
+
+  - id: fetch-batch-rss-fetch-error-has-correct-code
+    ac_id: AC-10
+    class: negative
+    description: thrown RssFetchError.code equals RSS_FETCH_ERROR (extends AppError)
+
+  - id: fetch-batch-empty-xml-body-throws
+    ac_id: AC-10
+    class: negative
+    description: fetchBatch throws when the HTTP 200 response body is an empty string
+
+  - id: fetch-batch-non-xml-200-response-throws-schema-validation-failed
+    ac_id: AC-11
+    class: negative
+    description: fetchBatch throws SchemaValidationFailed when HTTP 200 body is not valid XML (e.g., JSON)
+
+  # ── AC-11: Schema normalization ───────────────────────────────────────────────
+
+  - id: normalize-maps-url
+    ac_id: AC-11
+    class: positive
+    description: normalize maps item.link to NormalizedArticle.url (non-empty string)
+
+  - id: normalize-maps-canonical-url
+    ac_id: AC-11
+    class: positive
+    description: normalize maps item.link to NormalizedArticle.canonicalUrl (non-empty string)
+
+  - id: normalize-maps-title
+    ac_id: AC-11
+    class: positive
+    description: normalize maps item.title to NormalizedArticle.title exactly
+
+  - id: normalize-maps-description-to-body-excerpt
+    ac_id: AC-11
+    class: positive
+    description: normalize maps item.description to NormalizedArticle.bodyExcerpt
+
+  - id: normalize-maps-pubdate-to-date-instance
+    ac_id: AC-11
+    class: positive
+    description: normalize converts pubDate RFC-2822 string to a Date instance with correct year/month/day
+
+  - id: normalize-derives-source-from-hostname
+    ac_id: AC-11
+    class: positive
+    description: normalize extracts lowercased hostname from item.link as source field
+
+  - id: normalize-sets-dedup-status-pending
+    ac_id: AC-11
+    class: positive
+    description: normalize sets dedupStatus='pending' on every article
+
+  - id: normalize-sets-summary-failed-false
+    ac_id: AC-11
+    class: positive
+    description: normalize sets summaryFailed=false on every article
+
+  - id: normalize-sets-summary-failed-reason-null
+    ac_id: AC-11
+    class: positive
+    description: normalize sets summaryFailedReason=null on every article
+
+  - id: normalize-sets-additional-sources-empty-array
+    ac_id: AC-11
+    class: positive
+    description: normalize sets additionalSources=[] on every article
+
+  - id: normalize-assigns-non-empty-id
+    ac_id: AC-11
+    class: positive
+    description: normalize assigns a non-empty string id to every article
+
+  - id: normalize-assigns-unique-ids-per-item
+    ac_id: AC-11
+    class: positive
+    description: normalize assigns unique ids when the feed has multiple items
+
+  - id: normalize-returns-one-entry-per-valid-item
+    ac_id: AC-11
+    class: positive
+    description: normalize returns one NormalizedArticle per valid RSS item in the feed
+
+  - id: normalize-strips-utm-source-from-canonical-url
+    ac_id: AC-11
+    class: positive
+    description: normalize removes utm_source from canonicalUrl
+
+  - id: normalize-strips-utm-medium-from-canonical-url
+    ac_id: AC-11
+    class: positive
+    description: normalize removes utm_medium from canonicalUrl
+
+  - id: normalize-strips-utm-campaign-from-canonical-url
+    ac_id: AC-11
+    class: positive
+    description: normalize removes utm_campaign from canonicalUrl
+
+  - id: normalize-strips-fbclid-from-canonical-url
+    ac_id: AC-11
+    class: positive
+    description: normalize removes fbclid from canonicalUrl
+
+  - id: normalize-strips-gclid-from-canonical-url
+    ac_id: AC-11
+    class: positive
+    description: normalize removes gclid from canonicalUrl
+
+  - id: normalize-strips-multiple-tracking-params-preserves-real-params
+    ac_id: AC-11
+    class: positive
+    description: normalize strips all tracking params simultaneously and preserves non-tracking params
+
+  - id: normalize-lowercases-hostname
+    ac_id: AC-11
+    class: positive
+    description: normalize lowercases the hostname in canonicalUrl
+
+  - id: normalize-preserves-path-casing
+    ac_id: AC-11
+    class: positive
+    description: normalize does not lowercase URL path — only hostname is lowercased
+
+  - id: normalize-no-trailing-question-mark-after-param-strip
+    ac_id: AC-11
+    class: positive
+    description: normalize does not leave a trailing ? in canonicalUrl after stripping all query params
+
+  - id: normalize-normalizes-http-scheme-to-https
+    ac_id: AC-11
+    class: positive
+    description: normalize upgrades http:// URLs to https:// in canonicalUrl
+
+  - id: normalize-throws-schema-validation-failed-no-channel
+    ac_id: AC-11
+    class: negative
+    description: normalize throws SchemaValidationFailed when feed has no channel property
+
+  - id: normalize-throws-schema-validation-failed-null-feed
+    ac_id: AC-11
+    class: negative
+    description: normalize throws SchemaValidationFailed when feed argument is null
+
+  - id: fetch-batch-canonical-url-strips-tracking-params
+    ac_id: AC-11
+    class: positive
+    description: fetchBatch returns articles with canonicalUrl free of utm_* fbclid gclid params
+
+  - id: fetch-batch-articles-have-canonical-url
+    ac_id: AC-11
+    class: positive
+    description: each article returned by fetchBatch has a non-empty canonicalUrl string
+
+  - id: fetch-batch-articles-have-dedup-status-pending
+    ac_id: AC-11
+    class: positive
+    description: each article returned by fetchBatch has dedupStatus='pending'
+
+  - id: fetch-batch-schema-mismatch-no-channel-throws
+    ac_id: AC-11
+    class: negative
+    description: fetchBatch throws (RssFetchError or SchemaValidationFailed) when XML parses but has no RSS/channel wrapper
+
+  # ── AC-12: Stale article filtering ───────────────────────────────────────────
+
+  - id: normalize-drops-article-published-8-days-ago
+    ac_id: AC-12
+    class: negative
+    description: normalize drops an article with publishedAt 8 days before ingestion date, returning empty array
+
+  - id: normalize-includes-article-published-3-days-ago
+    ac_id: AC-12
+    class: positive
+    description: normalize includes an article published 3 days before ingestion date (within 7-day window)
+
+  - id: normalize-drops-only-stale-from-mixed-feed
+    ac_id: AC-12
+    class: positive
+    description: normalize drops only the stale article and retains the fresh one in a mixed feed
+
+  - id: normalize-drops-all-articles-entirely-stale-feed
+    ac_id: AC-12
+    class: edge
+    description: normalize returns empty array when every item in the feed is stale
+
+  - id: normalize-dropped-stale-count-is-correct
+    ac_id: AC-12
+    class: edge
+    description: normalize returns a plain array (droppedStale is surfaced by fetchBatch aggregate)
+
+  - id: normalize-includes-article-at-exactly-7-days
+    ac_id: AC-12
+    class: edge
+    description: normalize includes an article published exactly 7 days before ingestion date (inclusive boundary)
+
+  - id: normalize-drops-article-7-days-1-second-old
+    ac_id: AC-12
+    class: edge
+    description: normalize drops an article published 7 days and 1 second before ingestion date (exclusive boundary)
+
+  - id: fetch-batch-dropped-stale-counter-present
+    ac_id: AC-12
+    class: positive
+    description: fetchBatch result includes a droppedStale counter >= 0
+
+  - id: fetch-batch-stale-feed-droppedstale-gte-1
+    ac_id: AC-12
+    class: positive
+    description: fetchBatch returns droppedStale >= 1 when feed contains articles older than 7 days
+
+  - id: fetch-batch-items-exclude-stale-by-publishedat
+    ac_id: AC-12
+    class: positive
+    description: all articles in fetchBatch result.items have publishedAt >= (ingestion date minus 7 days)
+
+  - id: fetch-batch-all-stale-returns-empty-items
+    ac_id: AC-12
+    class: edge
+    description: fetchBatch returns items=[] and droppedStale > 0 when all articles are older than 7 days
+
+  - id: fetch-batch-all-fresh-droppedstale-zero
+    ac_id: AC-12
+    class: positive
+    description: fetchBatch returns droppedStale=0 when all articles are fresh (within 7-day window)
+
+  - id: fetch-batch-includes-article-at-exactly-7-days
+    ac_id: AC-12
+    class: edge
+    description: fetchBatch includes an article published exactly 7 days before ingestion time (inclusive boundary)
+
+  - id: fetch-batch-drops-article-7-days-1-second-old
+    ac_id: AC-12
+    class: edge
+    description: fetchBatch drops an article published 7 days and 1 second before ingestion time (exclusive boundary)
+
+  # ── AC-13: Per-article failure isolation ─────────────────────────────────────
+
+  - id: normalize-discards-null-link-returns-valid
+    ac_id: AC-13
+    class: negative
+    description: normalize discards item with null link and returns remaining valid items without throwing
+
+  - id: normalize-discards-undefined-link
+    ac_id: AC-13
+    class: negative
+    description: normalize discards item with undefined link and continues processing
+
+  - id: normalize-discards-empty-string-link
+    ac_id: AC-13
+    class: negative
+    description: normalize discards item with empty string link
+
+  - id: normalize-discards-null-title
+    ac_id: AC-13
+    class: negative
+    description: normalize discards item with null title and continues processing
+
+  - id: normalize-discards-empty-string-title
+    ac_id: AC-13
+    class: negative
+    description: normalize discards item with empty string title
+
+  - id: normalize-discards-invalid-pubdate-not-a-date
+    ac_id: AC-13
+    class: negative
+    description: normalize discards item with pubDate='not-a-date' (unparseable), does not throw
+
+  - id: normalize-discards-null-pubdate
+    ac_id: AC-13
+    class: negative
+    description: normalize discards item with null pubDate and continues processing
+
+  - id: normalize-returns-empty-array-all-items-invalid
+    ac_id: AC-13
+    class: edge
+    description: normalize returns empty array without throwing when every item in the feed is invalid
+
+  - id: normalize-processes-50-items-discards-3-invalid
+    ac_id: AC-13
+    class: edge
+    description: normalize returns 47 items from a 50-item feed where 3 have missing required fields
+
+  - id: normalize-empty-items-array-returns-empty
+    ac_id: AC-13
+    class: edge
+    description: normalize returns empty array without throwing when channel.item is an empty array
+
+  - id: fetch-batch-does-not-throw-on-partial-invalid-feed
+    ac_id: AC-13
+    class: positive
+    description: fetchBatch does not throw when a feed contains items with missing required fields
+
+  - id: fetch-batch-returns-valid-articles-from-partial-feed
+    ac_id: AC-13
+    class: positive
+    description: fetchBatch returns valid articles from a feed that also contains malformed items
+
+  - id: fetch-batch-increments-dropped-invalid-for-malformed-items
+    ac_id: AC-13
+    class: positive
+    description: fetchBatch droppedInvalid >= 3 when feed fixture contains 3 malformed items
+
+  - id: fetch-batch-empty-feed-returns-zeroes
+    ac_id: AC-13
+    class: edge
+    description: fetchBatch returns items=[], droppedInvalid=0, droppedStale=0 for an empty RSS feed
+
+  - id: fetch-batch-dropped-invalid-counter-present
+    ac_id: AC-13
+    class: positive
+    description: fetchBatch result includes a droppedInvalid counter >= 0

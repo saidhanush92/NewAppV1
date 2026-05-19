@@ -1,0 +1,19 @@
+id: contract://save-article
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [saved-api]
+consumers: [feed-ui, article-detail-ui]
+shape:
+  request:
+    save:
+      articleId: "string"
+  response:
+    save:
+      ok: "boolean"
+errors:
+  - UnauthorizedSavedAccess
+  - AlreadySavedError
+bindings:
+  typescript:
+    symbol: "@server/api/saved#save"

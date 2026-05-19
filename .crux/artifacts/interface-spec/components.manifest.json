@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "gate": 4,
+  "surface": "visual",
+  "design_source": "ai-designed-hybrid",
+  "canonical_source": "design/mock.html",
+  "tokens_ref": ".crux/artifacts/interface-spec/tokens.css",
+  "components": [
+    {
+      "id": "AppShell",
+      "type": "layout",
+      "handles": ["app-root"],
+      "states": ["default"],
+      "used_in": ["feed"]
+    },
+    {
+      "id": "LeftRail",
+      "type": "nav",
+      "handles": ["left-rail", "brand", "rail-nav", "nav-feed", "nav-saved", "nav-settings", "nav-feed-count", "saved-count", "rail-session", "user-email", "stat-seen", "stat-saved", "stat-dismissed"],
+      "states": ["default", "active-route"],
+      "a11y": {"aria_label": "Primary navigation", "aria_current": "page"},
+      "used_in": ["feed", "saved-list", "settings"]
+    },
+    {
+      "id": "Masthead",
+      "type": "header",
+      "handles": ["masthead", "masthead-date", "masthead-position"],
+      "states": ["default"],
+      "used_in": ["feed"]
+    },
+    {
+      "id": "SwipeDeck",
+      "type": "feature",
+      "handles": ["stage", "deck", "empty-state", "edge-glow-left", "edge-glow-right"],
+      "states": ["default", "exiting", "empty", "glow-left", "glow-right"],
+      "used_in": ["feed"]
+    },
+    {
+      "id": "FeedCard",
+      "type": "card",
+      "handles": ["card-{id}", "card-headline", "card-summary", "card-topic", "source-chain", "card-timestamp", "card-kbd-row"],
+      "states": ["pos-0", "pos-1", "pos-2", "pos-3", "hidden", "exit-left", "exit-right"],
+      "a11y": {"role": "article"},
+      "used_in": ["feed"]
+    },
+    {
+      "id": "ActionRow",
+      "type": "controls",
+      "handles": ["action-row", "btn-dismiss", "btn-open", "btn-save"],
+      "states": ["default", "hover", "focus-visible"],
+      "a11y": {"aria_label_per_button": true},
+      "used_in": ["feed"]
+    },
+    {
+      "id": "RightRail",
+      "type": "sidebar",
+      "handles": ["right-rail", "peek-card", "peek-topic", "peek-headline", "peek-meta", "keyboard-legend", "right-counter", "counter-num"],
+      "states": ["default"],
+      "used_in": ["feed"]
+    },
+    {
+      "id": "MobileTabbar",
+      "type": "nav",
+      "handles": ["mobile-tabbar", "tab-feed", "tab-saved", "tab-settings"],
+      "states": ["active-tab"],
+      "a11y": {"aria_current": "page"},
+      "viewport_constraint": "<=768px",
+      "used_in": ["feed", "saved-list", "settings"]
+    },
+    {
+      "id": "ReaderModal",
+      "type": "dialog",
+      "handles": ["reader-scrim", "reader-sheet", "reader-close", "reader-num", "reader-topic", "reader-readtime", "reader-headline", "reader-lede", "reader-prose", "reader-sources", "reader-btn-dismiss", "reader-btn-save"],
+      "states": ["closed", "opening", "open", "closing"],
+      "a11y": {"role": "dialog", "aria_modal": true, "aria_labelledby": "reader-headline", "focus_trap": true, "esc_close": true},
+      "used_in": ["article-detail"]
+    },
+    {
+      "id": "AuthRequestCard",
+      "type": "form",
+      "handles": ["auth-request-card", "auth-form", "auth-email-input", "auth-submit", "auth-check-mail", "login-check-email"],
+      "states": ["idle", "submitting", "success"],
+      "a11y": {"label_association": true, "autocomplete": "email"},
+      "used_in": ["auth"]
+    },
+    {
+      "id": "AuthVerifyCard",
+      "type": "status",
+      "handles": ["auth-verify-card", "auth-expired"],
+      "states": ["verifying", "expired"],
+      "used_in": ["auth"]
+    },
+    {
+      "id": "OnboardingTopicGrid",
+      "type": "toggle-group",
+      "handles": ["onboarding-topics", "topic-tech", "topic-business", "topic-world", "topic-science", "topic-sports", "onboarding-continue", "onboarding-hint"],
+      "states": ["zero-selected", "partial", "all-selected", "submitting"],
+      "a11y": {"fieldset": true, "aria_pressed": true},
+      "used_in": ["onboarding"]
+    },
+    {
+      "id": "OnboardingBanner",
+      "type": "banner",
+      "handles": ["onboarding-banner"],
+      "states": ["active", "dismissed"],
+      "used_in": ["onboarding", "feed"]
+    },
+    {
+      "id": "OnboardingGestureOverlay",
+      "type": "overlay",
+      "handles": ["onboarding-gesture-overlay"],
+      "states": ["visible", "dismissed"],
+      "a11y": {"aria_hidden_toggle": true, "pointer_events_none": true},
+      "auto_dismiss_ms": 3000,
+      "used_in": ["feed"]
+    },
+    {
+      "id": "SavedListScreen",
+      "type": "layout",
+      "handles": ["screen-saved"],
+      "states": ["default", "empty"],
+      "used_in": ["saved-list"]
+    },
+    {
+      "id": "SavedRow",
+      "type": "list-item",
+      "handles": ["saved-row", "unsave-button"],
+      "states": ["default", "unsave-pending"],
+      "a11y": {"role": "listitem"},
+      "used_in": ["saved-list"]
+    },
+    {
+      "id": "SavedListSentinel",
+      "type": "pagination",
+      "handles": ["saved-list-sentinel"],
+      "states": ["idle", "loading"],
+      "page_size": 20,
+      "lookahead": 3,
+      "used_in": ["saved-list"]
+    },
+    {
+      "id": "SettingsScreen",
+      "type": "layout",
+      "handles": ["screen-settings", "settings-email", "settings-saved-count", "settings-logout"],
+      "states": ["default"],
+      "used_in": ["settings"]
+    },
+    {
+      "id": "SettingsTopicGrid",
+      "type": "toggle-group",
+      "handles": ["settings-topics", "settings-topic-tech", "settings-topic-business", "settings-topic-world", "settings-topic-science", "settings-topic-sports", "settings-save", "settings-toast-success"],
+      "states": ["default", "editing", "saving", "saved", "invalid"],
+      "a11y": {"aria_pressed": true},
+      "invariant": "at_least_one_selected",
+      "used_in": ["settings"]
+    },
+    {
+      "id": "RefineTopicsPrompt",
+      "type": "banner",
+      "handles": ["refine-prompt"],
+      "states": ["visible", "dismissed"],
+      "trigger": "rage_dismiss_rate_gt_30pct_3_consecutive_days",
+      "used_in": ["settings"]
+    }
+  ],
+  "screens": [
+    {"id": "feed", "route": "/feed", "render_root_handle": "app-root", "component": "FeedScreen"},
+    {"id": "article-detail", "route": "/article/:id", "render_root_handle": "reader-scrim", "component": "ReaderModal"},
+    {"id": "saved-list", "route": "/saved", "render_root_handle": "screen-saved", "component": "SavedListScreen"},
+    {"id": "settings", "route": "/settings", "render_root_handle": "screen-settings", "component": "SettingsScreen"},
+    {"id": "auth", "route": "/login", "render_root_handle": "screen-auth", "component": "AuthShell"},
+    {"id": "onboarding", "route": "/onboarding", "render_root_handle": "screen-onboarding", "component": "OnboardingShell"}
+  ]
+}

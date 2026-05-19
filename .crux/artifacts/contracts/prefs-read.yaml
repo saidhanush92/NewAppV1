@@ -1,0 +1,20 @@
+id: contract://prefs-read
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [user-prefs]
+consumers: [feed-ui, feed-api]
+shape:
+  selectors:
+    "prefs.topics": "string[]"
+    "prefs.onboardingComplete": "boolean"
+  request:
+    readPrefs:
+      userId: "string"
+  response:
+    readPrefs:
+      topics: "string[]"
+      onboardingComplete: "boolean"
+bindings:
+  typescript:
+    symbol: "@server/prefs#readPrefs"

@@ -1,0 +1,18 @@
+id: contract://cost-record
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [cost-monitor]
+consumers: [summarizer]
+shape:
+  request:
+    recordSpend:
+      dateUtc: "string"
+      usd: "number"
+      articlesSummarized: "number"
+  response:
+    recordSpend:
+      ok: "boolean"
+bindings:
+  typescript:
+    symbol: "@server/cost-monitor#recordSpend"

@@ -1,0 +1,16 @@
+id: contract://create-session
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [auth-session]
+consumers: [auth-magic-link]
+shape:
+  request:
+    createSession:
+      userId: "string"
+  response:
+    createSession:
+      cookie: "SessionCookie"
+bindings:
+  typescript:
+    symbol: "@server/auth/session#createSession"

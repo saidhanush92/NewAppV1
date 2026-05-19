@@ -1,0 +1,1066 @@
+schema_version: 1
+# Coherence reminder (Codex §18.9):
+# A high G3 score means the decomposition is coherent enough to attempt the
+# selected build strategy. It does NOT mean the seams are proven. G7A proves them.
+#
+# Sprint 28 fixup: contract refs use canonical contract://<slug> form (no .yaml
+# suffix); public_api shapes corrected for app-shell/routing/saved-api;
+# 9 unowned PRD FR-* ACs assigned to their natural module owners;
+# typed seams added for every depends_on edge (incl. design-tokens-css).
+
+modules:
+
+  # =====================================================================
+  # SHELL LAYER
+  # =====================================================================
+
+  - name: app-shell
+    kind: shell
+    owned_paths:
+      - src/app/layout.tsx
+      - src/app/page.tsx
+      - src/app/_components/AppShell.tsx
+      - src/app/_components/LeftRail.tsx
+      - src/app/_components/Masthead.tsx
+      - src/app/_components/MobileTabbar.tsx
+      - src/styles/global.css
+      - tests/app-shell/**
+    depends_on:
+      - design-tokens
+      - routing
+      - auth-session
+    public_api:
+      routes:
+        - "/"
+      commands:
+        - 'mountAppShell(): void'
+        - 'showGlobalToast(message: string, kind: "info" | "error"): void'
+      selectors:
+        - "[data-handle=\"app-root\"]"
+        - "[data-handle=\"left-rail\"]"
+        - "[data-handle=\"masthead\"]"
+        - "[data-handle=\"masthead-date\"]"
+        - "[data-handle=\"masthead-position\"]"
+        - "[data-handle=\"mobile-tabbar\"]"
+        - "[data-handle=\"tab-feed\"]"
+        - "[data-handle=\"tab-saved\"]"
+        - "[data-handle=\"tab-settings\"]"
+        - "[data-handle=\"rail-nav\"]"
+        - "[data-handle=\"nav-feed\"]"
+        - "[data-handle=\"nav-saved\"]"
+        - "[data-handle=\"nav-settings\"]"
+        - "[data-handle=\"nav-feed-count\"]"
+        - "[data-handle=\"saved-count\"]"
+        - "[data-handle=\"rail-session\"]"
+        - "[data-handle=\"user-email\"]"
+        - "[data-handle=\"stat-seen\"]"
+        - "[data-handle=\"stat-saved\"]"
+        - "[data-handle=\"stat-dismissed\"]"
+        - "[data-handle=\"brand\"]"
+    state_owned: []
+    shared_state_read:
+      - session.user.email
+      - prefs.savedCount
+    integration_points:
+      - with: design-tokens
+        contract: contract://design-tokens-css
+      - with: auth-session
+        contract: contract://session-read
+      - with: saved-api
+        contract: contract://saved-count
+      - with: routing
+        contract: contract://routing-mount
+    acceptance_criteria_refs: [AC-V1, AC-V4]
+
+  - name: routing
+    kind: shell
+    owned_paths:
+      - src/app/feed/page.tsx
+      - src/app/saved/page.tsx
+      - src/app/article/[id]/page.tsx
+      - src/app/settings/page.tsx
+      - src/app/onboarding/page.tsx
+      - src/app/login/page.tsx
+      - src/app/auth/verify/page.tsx
+      - src/lib/routing/guards.ts
+      - tests/routing/**
+    depends_on:
+      - auth-session
+      - user-prefs
+    public_api:
+      routes:
+        - "/feed"
+        - "/saved"
+        - "/article/:id"
+        - "/settings"
+        - "/onboarding"
+        - "/login"
+        - "/auth/verify"
+      commands:
+        - 'navigate(route: string, params?: Record<string, string>): void'
+      selectors:
+        - route.current
+        - route.params
+        - route.isProtected
+    state_owned: []
+    integration_points:
+      - with: auth-session
+        contract: contract://route-guard
+      - with: user-prefs
+        contract: contract://onboarding-guard
+    acceptance_criteria_refs: [AC-V2, AC-7, AC-26, AC-32, AC-34]
+
+  # =====================================================================
+  # LEAF-UI SCREENS
+  # =====================================================================
+
+  - name: feed-ui
+    kind: leaf-ui
+    owned_paths:
+      - src/features/feed/**
+      - src/features/feed/SwipeDeck.tsx
+      - src/features/feed/FeedCard.tsx
+      - src/features/feed/ActionRow.tsx
+      - src/features/feed/RightRail.tsx
+      - src/features/feed/EmptyState.tsx
+      - src/features/feed/OnboardingGestureOverlay.tsx
+      - src/features/feed/DismissUndoToast.tsx
+      - src/features/feed/hooks/useSwipeDeck.ts
+      - src/features/feed/hooks/usePrefetchBuffer.ts
+      - src/features/feed/hooks/useRageDismissTimer.ts
+      - tests/feed-ui/**
+    depends_on:
+      - design-tokens
+      - feed-api
+      - saved-api
+      - user-prefs
+    public_api:
+      routes:
+        - "/feed"
+      commands: []
+      selectors:
+        - "[data-handle=\"stage\"]"
+        - "[data-handle=\"deck\"]"
+        - "[data-handle=\"empty-state\"]"
+        - "[data-handle=\"feed-empty-state\"]"
+        - "[data-handle=\"empty-broaden-cta\"]"
+        - "[data-handle^=\"card-\"]"
+        - "[data-handle=\"card-headline\"]"
+        - "[data-handle=\"card-summary\"]"
+        - "[data-handle=\"card-topic\"]"
+        - "[data-handle=\"source-chain\"]"
+        - "[data-handle=\"card-timestamp\"]"
+        - "[data-handle=\"card-kbd-row\"]"
+        - "[data-handle=\"action-row\"]"
+        - "[data-handle=\"btn-dismiss\"]"
+        - "[data-handle=\"btn-open\"]"
+        - "[data-handle=\"btn-save\"]"
+        - "[data-handle=\"peek-card\"]"
+        - "[data-handle=\"peek-topic\"]"
+        - "[data-handle=\"peek-headline\"]"
+        - "[data-handle=\"peek-meta\"]"
+        - "[data-handle=\"keyboard-legend\"]"
+        - "[data-handle=\"right-counter\"]"
+        - "[data-handle=\"counter-num\"]"
+        - "[data-handle=\"feed-card\"]"
+        - "[data-handle=\"feed-card-title\"]"
+        - "[data-handle=\"feed-card-summary\"]"
+        - "[data-handle=\"feed-card-body\"]"
+        - "[data-handle=\"onboarding-gesture-overlay\"]"
+      emitted_ui_events:
+        - swipe-right(articleId)
+        - swipe-left(articleId)
+        - tap-card(articleId)
+        - rage-dismiss(articleId, deltaMs)
+        - undo-dismiss(articleId)
+        - prefetch-needed(cursor)
+    state_owned:
+      - feedUi.prefetchBuffer
+      - feedUi.pendingDismiss
+      - feedUi.rageDismissTimers
+      - feedUi.gestureOverlayShown
+    shared_state_read:
+      - prefs.topics
+      - prefs.onboardingComplete
+    integration_points:
+      - with: design-tokens
+        contract: contract://design-tokens-css
+      - with: feed-api
+        contract: contract://feed-candidates
+      - with: saved-api
+        contract: contract://save-article
+      - with: dismissed-store
+        contract: contract://dismiss-article
+      - with: user-prefs
+        contract: contract://prefs-read
+    acceptance_criteria_refs:
+      - AC-V1
+      - AC-V2
+      - AC-V3
+      - AC-22
+      - AC-23
+      - AC-24
+      - AC-25
+      - AC-26
+      - AC-27
+      - AC-28
+      - AC-29
+      - AC-ONBOARD-SWIPE
+      - AC-ONBOARD-COMPLETE
+      - AC-FEED-DISMISS-UNDO
+      - AC-ANALYTICS-1
+      - AC-18
+      - FR-FEED-1
+
+  - name: article-detail-ui
+    kind: leaf-ui
+    owned_paths:
+      - src/features/article-detail/**
+      - src/features/article-detail/ReaderModal.tsx
+      - tests/article-detail-ui/**
+    depends_on:
+      - design-tokens
+      - feed-api
+      - saved-api
+      - dismissed-store
+    public_api:
+      routes:
+        - "/article/:id"
+      commands: []
+      selectors:
+        - "[data-handle=\"reader-scrim\"]"
+        - "[data-handle=\"reader-sheet\"]"
+        - "[data-handle=\"reader-close\"]"
+        - "[data-handle=\"reader-num\"]"
+        - "[data-handle=\"reader-topic\"]"
+        - "[data-handle=\"reader-readtime\"]"
+        - "[data-handle=\"reader-headline\"]"
+        - "[data-handle=\"detail-title\"]"
+        - "[data-handle=\"reader-lede\"]"
+        - "[data-handle=\"reader-prose\"]"
+        - "[data-handle=\"reader-sources\"]"
+        - "[data-handle=\"detail-summary\"]"
+        - "[data-handle=\"detail-original-link\"]"
+        - "[data-handle=\"reader-btn-dismiss\"]"
+        - "[data-handle=\"reader-btn-save\"]"
+      emitted_ui_events:
+        - save-from-detail(articleId)
+        - dismiss-from-detail(articleId)
+        - close-reader()
+    state_owned:
+      - detailUi.lastFocus
+    integration_points:
+      - with: design-tokens
+        contract: contract://design-tokens-css
+      - with: feed-api
+        contract: contract://article-by-id
+      - with: saved-api
+        contract: contract://save-article
+      - with: dismissed-store
+        contract: contract://dismiss-article
+    acceptance_criteria_refs:
+      - AC-V2
+      - AC-26
+      - AC-32
+      - AC-33
+      - AC-34
+      - FR-DETAIL-1
+
+  - name: saved-list-ui
+    kind: leaf-ui
+    owned_paths:
+      - src/features/saved/**
+      - src/features/saved/SavedListScreen.tsx
+      - src/features/saved/SavedRow.tsx
+      - src/features/saved/SavedListSentinel.tsx
+      - tests/saved-list-ui/**
+    depends_on:
+      - design-tokens
+      - saved-api
+    public_api:
+      routes:
+        - "/saved"
+      commands: []
+      selectors:
+        - "[data-handle=\"screen-saved\"]"
+        - "[data-handle=\"saved-list\"]"
+        - "[data-handle=\"saved-row\"]"
+        - "[data-handle=\"unsave-button\"]"
+        - "[data-handle=\"saved-list-sentinel\"]"
+      emitted_ui_events:
+        - unsave-clicked(articleId)
+        - saved-row-tapped(articleId)
+        - paginate-needed(cursor)
+    state_owned:
+      - savedListUi.scrollPosition
+      - savedListUi.pageCursor
+    integration_points:
+      - with: design-tokens
+        contract: contract://design-tokens-css
+      - with: saved-api
+        contract: contract://saved-list-page
+      - with: saved-api
+        contract: contract://unsave-article
+    acceptance_criteria_refs:
+      - AC-V2
+      - AC-30
+      - AC-31
+      - AC-32
+      - AC-SAVED-PAGE
+      - FR-SAVED-1
+
+  - name: settings-ui
+    kind: leaf-ui
+    owned_paths:
+      - src/features/settings/**
+      - src/features/settings/SettingsScreen.tsx
+      - src/features/settings/SettingsTopicGrid.tsx
+      - src/features/settings/RefineTopicsPrompt.tsx
+      - tests/settings-ui/**
+    depends_on:
+      - design-tokens
+      - user-prefs
+      - auth-session
+      - saved-api
+      - feed-api
+    public_api:
+      routes:
+        - "/settings"
+      commands: []
+      selectors:
+        - "[data-handle=\"screen-settings\"]"
+        - "[data-handle=\"settings-email\"]"
+        - "[data-handle=\"settings-saved-count\"]"
+        - "[data-handle=\"settings-topics\"]"
+        - "[data-handle=\"settings-topic-tech\"]"
+        - "[data-handle=\"settings-topic-business\"]"
+        - "[data-handle=\"settings-topic-world\"]"
+        - "[data-handle=\"settings-topic-science\"]"
+        - "[data-handle=\"settings-topic-sports\"]"
+        - "[data-handle=\"settings-save\"]"
+        - "[data-handle=\"settings-toast-success\"]"
+        - "[data-handle=\"settings-logout\"]"
+        - "[data-handle=\"refine-prompt\"]"
+      emitted_ui_events:
+        - topics-saved(topics)
+        - logout-clicked()
+    state_owned:
+      - settingsUi.draftTopics
+    shared_state_read:
+      - session.user.email
+      - prefs.savedCount
+      - prefs.rageDismissByTopic
+    integration_points:
+      - with: design-tokens
+        contract: contract://design-tokens-css
+      - with: user-prefs
+        contract: contract://update-topics
+      - with: auth-session
+        contract: contract://logout
+      - with: feed-api
+        contract: contract://rage-dismiss-aggregate
+      - with: saved-api
+        contract: contract://saved-count
+    acceptance_criteria_refs:
+      - AC-V2
+      - AC-5
+      - AC-35
+      - AC-36
+      - AC-37
+      - AC-TOPIC-FILTER-METRIC
+      - FR-SET-1
+
+  - name: auth-ui
+    kind: leaf-ui
+    owned_paths:
+      - src/features/auth/**
+      - src/features/auth/AuthShell.tsx
+      - src/features/auth/AuthRequestCard.tsx
+      - src/features/auth/AuthVerifyCard.tsx
+      - tests/auth-ui/**
+    depends_on:
+      - design-tokens
+      - auth-magic-link
+    public_api:
+      routes:
+        - "/login"
+        - "/auth/verify"
+      commands: []
+      selectors:
+        - "[data-handle=\"screen-auth\"]"
+        - "[data-handle=\"auth-request-card\"]"
+        - "[data-handle=\"auth-verify-card\"]"
+        - "[data-handle=\"auth-form\"]"
+        - "[data-handle=\"auth-email-input\"]"
+        - "[data-handle=\"auth-submit\"]"
+        - "[data-handle=\"auth-check-mail\"]"
+        - "[data-handle=\"login-check-email\"]"
+        - "[data-handle=\"auth-expired\"]"
+      emitted_ui_events:
+        - magic-link-requested(email)
+        - verify-token(token)
+    state_owned:
+      - authUi.formState
+    integration_points:
+      - with: design-tokens
+        contract: contract://design-tokens-css
+      - with: auth-magic-link
+        contract: contract://request-magic-link
+      - with: auth-magic-link
+        contract: contract://verify-magic-link
+    acceptance_criteria_refs:
+      - AC-V2
+      - AC-1
+      - AC-2
+      - AC-3
+
+  - name: onboarding-ui
+    kind: leaf-ui
+    owned_paths:
+      - src/features/onboarding/**
+      - src/features/onboarding/OnboardingShell.tsx
+      - src/features/onboarding/OnboardingTopicGrid.tsx
+      - src/features/onboarding/OnboardingBanner.tsx
+      - tests/onboarding-ui/**
+    depends_on:
+      - design-tokens
+      - user-prefs
+    public_api:
+      routes:
+        - "/onboarding"
+      commands: []
+      selectors:
+        - "[data-handle=\"screen-onboarding\"]"
+        - "[data-handle=\"onboarding-topics\"]"
+        - "[data-handle=\"onboarding-continue\"]"
+        - "[data-handle=\"onboarding-hint\"]"
+        - "[data-handle=\"topic-tech\"]"
+        - "[data-handle=\"topic-business\"]"
+        - "[data-handle=\"topic-world\"]"
+        - "[data-handle=\"topic-science\"]"
+        - "[data-handle=\"topic-sports\"]"
+        - "[data-handle=\"onboarding-banner\"]"
+      emitted_ui_events:
+        - topics-selected(topics)
+        - continue-clicked()
+    state_owned:
+      - onboardingUi.selectedTopics
+    integration_points:
+      - with: design-tokens
+        contract: contract://design-tokens-css
+      - with: user-prefs
+        contract: contract://initial-topics
+    acceptance_criteria_refs:
+      - AC-V2
+      - AC-7
+      - AC-8
+      - AC-9
+      - AC-ONBOARD-COMPLETE
+      - FR-ONB-1
+
+  # =====================================================================
+  # AUTH DOMAIN
+  # =====================================================================
+
+  - name: auth-magic-link
+    kind: service
+    owned_paths:
+      - src/server/auth/magic-link/**
+      - src/server/api/auth/request.ts
+      - src/server/api/auth/verify.ts
+      - tests/auth-magic-link/**
+    depends_on:
+      - email-delivery
+      - rate-limiter
+      - auth-session
+    public_api:
+      routes: []
+      commands:
+        - 'requestMagicLink(email: string): Promise<RequestResult>'
+        - 'verifyMagicLink(token: string): Promise<VerifyResult>'
+      functions:
+        - 'issueToken(userId: string): { token: string, expiresAt: Date }'
+        - 'consumeToken(token: string): TokenConsumeResult'
+      errors:
+        - InvalidTokenError
+        - TokenExpiredError
+        - TokenAlreadyUsedError
+        - RateLimitedError
+        - EmailNotAllowlistedError
+    state_owned:
+      - magic_link_tokens
+    integration_points:
+      - with: email-delivery
+        contract: contract://send-magic-link-email
+      - with: rate-limiter
+        contract: contract://check-rate-limit
+      - with: auth-session
+        contract: contract://create-session
+    acceptance_criteria_refs:
+      - AC-1
+      - AC-2
+      - AC-3
+      - AC-6
+      - FR-AUTH-1
+
+  - name: auth-session
+    kind: state-owner
+    owned_paths:
+      - src/server/auth/session/**
+      - src/server/middleware/session.ts
+      - scripts/invite.ts
+      - tests/auth-session/**
+    depends_on: []
+    public_api:
+      routes: []
+      commands:
+        - 'createSession(userId: string): Promise<SessionCookie>'
+        - 'invalidateSession(sessionId: string): Promise<void>'
+        - 'readSession(cookie: string): Promise<Session | null>'
+      events:
+        - 'session-created(sessionId, userId)'
+        - 'session-invalidated(sessionId)'
+      selectors:
+        - session.user.id
+        - session.user.email
+        - session.expiresAt
+      errors:
+        - SessionExpiredError
+        - SessionNotFoundError
+    state_owned:
+      - sessions
+      - users
+    integration_points: []
+    acceptance_criteria_refs:
+      - AC-4
+      - AC-5
+
+  - name: rate-limiter
+    kind: adapter
+    owned_paths:
+      - src/server/lib/rate-limiter/**
+      - tests/rate-limiter/**
+    depends_on: []
+    public_api:
+      routes: []
+      commands: []
+      functions:
+        - 'check(key: string, limit: number, windowSec: number): RateLimitResult'
+        - 'record(key: string): void'
+      capabilities:
+        - in-memory-token-bucket
+        - postgres-backed-counter
+      errors:
+        - RateLimitExceeded
+    state_owned:
+      - rate_limit_counters
+    integration_points: []
+    acceptance_criteria_refs:
+      - AC-6
+      - AC-ANALYTICS-1
+
+  - name: email-delivery
+    kind: adapter
+    owned_paths:
+      - src/server/lib/email/**
+      - tests/email-delivery/**
+    depends_on: []
+    public_api:
+      routes: []
+      commands: []
+      functions:
+        - 'sendMagicLink(to: string, link: string): Promise<DeliveryReceipt>'
+        - 'sendAlert(to: string, subject: string, body: string): Promise<DeliveryReceipt>'
+      capabilities:
+        - transactional-email
+      errors:
+        - EmailDeliveryFailed
+        - EmailVendorRateLimited
+    state_owned: []
+    integration_points: []
+    acceptance_criteria_refs:
+      - AC-1
+      - AC-NEWSAPI-ALERT
+
+  # =====================================================================
+  # PREFERENCES + USER DATA
+  # =====================================================================
+
+  - name: user-prefs
+    kind: state-owner
+    owned_paths:
+      - src/server/prefs/**
+      - src/server/api/prefs/**
+      - tests/user-prefs/**
+    depends_on:
+      - auth-session
+    public_api:
+      routes: []
+      commands:
+        - 'setTopics(userId: string, topics: string[]): Promise<void>'
+        - 'markOnboardingComplete(userId: string): Promise<void>'
+        - 'touchLastLogin(userId: string): Promise<void>'
+      events:
+        - 'topics-updated(userId, topics)'
+        - 'onboarding-completed(userId)'
+      selectors:
+        - prefs.topics
+        - prefs.onboardingComplete
+        - prefs.rageDismissByTopic
+        - prefs.savedCount
+      errors:
+        - ZeroTopicsError
+    state_owned:
+      - users.topics
+      - users.last_login_at
+      - users.onboarded_at
+    integration_points:
+      - with: auth-session
+        contract: contract://session-read
+    acceptance_criteria_refs:
+      - AC-7
+      - AC-9
+      - AC-36
+      - AC-37
+      - FR-ONB-1
+
+  # =====================================================================
+  # INGESTION
+  # =====================================================================
+
+  - name: ingestion-scheduler
+    kind: state-owner
+    owned_paths:
+      - src/server/ingestion/scheduler/**
+      - src/server/ingestion/circuit-breaker.ts
+      - tests/ingestion-scheduler/**
+    depends_on:
+      - ingestion-newsapi
+      - ingestion-gdelt
+      - ingestion-rss
+      - dedup
+      - summarizer
+      - cost-monitor
+      - email-delivery
+    public_api:
+      routes: []
+      commands:
+        - 'runScheduledBatch(triggerSource: "cron" | "manual"): Promise<BatchResult>'
+        - 'pauseSource(source: "newsapi" | "gdelt" | "rss"): Promise<void>'
+        - 'resumeSource(source: string): Promise<void>'
+      events:
+        - 'batch-started(runId, triggeredAt)'
+        - 'batch-finished(runId, status, perSourceStatus)'
+        - 'newsapi-circuit-open(threshold)'
+        - 'newsapi-circuit-hard-stop()'
+      selectors:
+        - ingest.lastRunStatus
+        - ingest.newsapiDailyCount
+    state_owned:
+      - ingest_runs
+      - newsapi_daily_counter
+    integration_points:
+      - with: ingestion-newsapi
+        contract: contract://ingestion-source
+      - with: ingestion-gdelt
+        contract: contract://ingestion-source
+      - with: ingestion-rss
+        contract: contract://ingestion-source
+      - with: dedup
+        contract: contract://dedup-pipeline
+      - with: summarizer
+        contract: contract://summarize-article
+      - with: cost-monitor
+        contract: contract://cost-check
+      - with: email-delivery
+        contract: contract://send-operator-alert
+    acceptance_criteria_refs:
+      - AC-10
+      - AC-14
+      - AC-NEWSAPI-ALERT
+      - AC-COST
+      - FR-ING-1
+
+  - name: ingestion-newsapi
+    kind: adapter
+    owned_paths:
+      - src/server/ingestion/adapters/newsapi/**
+      - tests/ingestion-newsapi/**
+    depends_on:
+      - dedup
+    public_api:
+      routes: []
+      commands: []
+      functions:
+        - 'fetchBatch(since: Date): Promise<RawArticle[]>'
+        - 'normalize(raw: NewsApiResponse): NormalizedArticle[]'
+      capabilities:
+        - newsapi-rest
+      errors:
+        - NewsApiHttpError
+        - NewsApiQuotaExceeded
+        - SchemaValidationFailed
+    state_owned: []
+    integration_points:
+      - with: dedup
+        contract: contract://dedup-input
+    acceptance_criteria_refs:
+      - AC-10
+      - AC-11
+      - AC-12
+      - AC-13
+      - AC-15
+      - AC-NEWSAPI-ALERT
+
+  - name: ingestion-gdelt
+    kind: adapter
+    owned_paths:
+      - src/server/ingestion/adapters/gdelt/**
+      - tests/ingestion-gdelt/**
+    depends_on:
+      - dedup
+    public_api:
+      routes: []
+      commands: []
+      functions:
+        - 'fetchBatch(since: Date): Promise<RawArticle[]>'
+        - 'normalize(raw: GdeltResponse): NormalizedArticle[]'
+      capabilities:
+        - gdelt-doc-api
+      errors:
+        - GdeltHttpError
+        - SchemaValidationFailed
+    state_owned: []
+    integration_points:
+      - with: dedup
+        contract: contract://dedup-input
+    acceptance_criteria_refs:
+      - AC-10
+      - AC-11
+      - AC-12
+      - AC-13
+
+  - name: ingestion-rss
+    kind: adapter
+    owned_paths:
+      - src/server/ingestion/adapters/rss/**
+      - src/server/ingestion/adapters/rss/feeds.config.ts
+      - tests/ingestion-rss/**
+    depends_on:
+      - dedup
+    public_api:
+      routes: []
+      commands: []
+      functions:
+        - 'fetchBatch(since: Date): Promise<RawArticle[]>'
+        - 'normalize(raw: RssFeed): NormalizedArticle[]'
+      capabilities:
+        - rss-fetch-parse
+      errors:
+        - RssFetchError
+        - SchemaValidationFailed
+    state_owned: []
+    integration_points:
+      - with: dedup
+        contract: contract://dedup-input
+    acceptance_criteria_refs:
+      - AC-10
+      - AC-11
+      - AC-12
+      - AC-13
+
+  # =====================================================================
+  # DEDUP
+  # =====================================================================
+
+  - name: dedup
+    kind: algorithm-core
+    owned_paths:
+      - src/server/dedup/**
+      - src/server/dedup/canonicalize.ts
+      - src/server/dedup/trigram.ts
+      - tests/dedup/**
+    depends_on: []
+    public_api:
+      routes: []
+      commands: []
+      functions:
+        - 'dedupByUrl(article: NormalizedArticle): DedupResult'
+        - 'dedupByTrgm(article: NormalizedArticle, windowHours: number): DedupResult'
+        - 'mergeSources(canonicalId: string, newSource: string): Promise<void>'
+      errors:
+        - DedupCanonicalConflict
+      invariants:
+        - "URL canonicalization is deterministic: strip utm_*, fbclid, gclid; normalize scheme + host."
+        - "Trigram window is exactly 48h and threshold is 0.7 (R-2 tunable via config)."
+        - "Earliest-published version is canonical; later sources append to additional_sources."
+        - "dedup_url_hits and dedup_trgm_hits counters are incremented exactly once per duplicate detected."
+    state_owned:
+      - articles
+      - dedup_url_hits
+      - dedup_trgm_hits
+    integration_points: []
+    acceptance_criteria_refs:
+      - AC-16
+      - AC-17
+      - AC-18
+      - FR-DEDUP-1
+
+  # =====================================================================
+  # SUMMARIZER + COST MONITOR
+  # =====================================================================
+
+  - name: summarizer
+    kind: service
+    owned_paths:
+      - src/server/summarizer/**
+      - src/server/summarizer/claude-client.ts
+      - src/server/summarizer/retry-policy.ts
+      - tests/summarizer/**
+    depends_on:
+      - cost-monitor
+      - dedup
+    public_api:
+      routes: []
+      commands:
+        - 'summarizeArticle(articleId: string): Promise<SummaryResult>'
+      functions:
+        - 'callHaiku(title: string, bodyExcerpt: string): Promise<{ text: string, usage: TokenUsage }>'
+        - 'retryWithBackoff(op: Op, attempts: number): Promise<Result>'
+      errors:
+        - SummarizerRetryExhausted
+        - SummarizerCostCapHit
+        - SummarizerClaudeError
+    state_owned:
+      - articles.summary
+    shared_state_read:
+      - articles
+    integration_points:
+      - with: cost-monitor
+        contract: contract://cost-check
+      - with: cost-monitor
+        contract: contract://cost-record
+    acceptance_criteria_refs:
+      - AC-19
+      - AC-20
+      - AC-21
+      - AC-COST
+      - FR-SUM-1
+
+  - name: cost-monitor
+    kind: state-owner
+    owned_paths:
+      - src/server/cost-monitor/**
+      - tests/cost-monitor/**
+    depends_on: []
+    public_api:
+      routes: []
+      commands:
+        - 'recordSpend(dateUtc: string, usd: number, articlesSummarized: number): Promise<void>'
+        - 'checkBudget(dateUtc: string): Promise<{ usd: number, capped: boolean }>'
+      events:
+        - 'daily-cost-warning(usd, threshold)'
+        - 'daily-cost-hard-stop(usd)'
+      selectors:
+        - cost.todayUsd
+        - cost.rolling30dUsd
+        - cost.capped
+      errors:
+        - CostCapExceeded
+    state_owned:
+      - claude_spend_daily
+    integration_points: []
+    acceptance_criteria_refs:
+      - AC-21
+      - AC-COST
+
+  # =====================================================================
+  # FEED API + SWIPE-RELATED STATE OWNERS
+  # =====================================================================
+
+  - name: feed-api
+    kind: service
+    owned_paths:
+      - src/server/api/feed/**
+      - src/server/api/events/**
+      - tests/feed-api/**
+    depends_on:
+      - auth-session
+      - user-prefs
+      - saved-store
+      - dismissed-store
+      - rate-limiter
+    public_api:
+      routes: []
+      commands:
+        - 'fetchCandidates(userId: string, cursor?: string, limit: number): Promise<FeedPage>'
+        - 'fetchArticleById(articleId: string): Promise<ArticleDetail>'
+        - 'logRageDismissEvent(userId: string, articleId: string, deltaMs: number): Promise<void>'
+        - 'getRageDismissAggregateByTopic(userId: string): Promise<TopicRageRate[]>'
+      functions:
+        - 'buildFeedQuery(userId: string, topics: string[]): Sql'
+      errors:
+        - FeedQueryError
+        - UnauthorizedFeedAccess
+    state_owned:
+      - swipe_events
+    shared_state_read:
+      - articles
+      - users.topics
+      - saved
+      - dismissed
+    integration_points:
+      - with: auth-session
+        contract: contract://session-read
+      - with: user-prefs
+        contract: contract://prefs-read
+      - with: saved-store
+        contract: contract://saved-ids-read
+      - with: dismissed-store
+        contract: contract://dismissed-ids-read
+      - with: rate-limiter
+        contract: contract://check-rate-limit
+    acceptance_criteria_refs:
+      - AC-9
+      - AC-18
+      - AC-23
+      - AC-25
+      - AC-27
+      - AC-28
+      - AC-29
+      - AC-31
+      - AC-36
+      - AC-ANALYTICS-1
+      - AC-TOPIC-FILTER-METRIC
+      - AC-FEED-DISMISS-UNDO
+      - FR-FEED-1
+
+  - name: saved-store
+    kind: state-owner
+    owned_paths:
+      - src/server/stores/saved/**
+      - tests/saved-store/**
+    depends_on: []
+    public_api:
+      routes: []
+      commands:
+        - 'save(userId: string, articleId: string): Promise<void>'
+        - 'unsave(userId: string, articleId: string): Promise<void>'
+        - 'listByUser(userId: string, page: { cursor?: string, limit: number }): Promise<SavedPage>'
+        - 'getSavedIds(userId: string): Promise<string[]>'
+        - 'count(userId: string): Promise<number>'
+      events:
+        - 'article-saved(userId, articleId, savedAt)'
+        - 'article-unsaved(userId, articleId)'
+      selectors:
+        - saved.byUser
+        - saved.count
+      errors:
+        - AlreadySavedError
+    state_owned:
+      - saved
+    integration_points: []
+    acceptance_criteria_refs:
+      - AC-24
+      - AC-30
+      - AC-31
+      - AC-SAVED-PAGE
+      - AC-35
+
+  - name: dismissed-store
+    kind: state-owner
+    owned_paths:
+      - src/server/stores/dismissed/**
+      - tests/dismissed-store/**
+    depends_on: []
+    public_api:
+      routes: []
+      commands:
+        - 'dismiss(userId: string, articleId: string): Promise<void>'
+        - 'undoDismissWithinGrace(userId: string, articleId: string, gracePeriodSec: number): Promise<void>'
+        - 'getDismissedIds(userId: string): Promise<string[]>'
+      events:
+        - 'article-dismissed(userId, articleId, dismissedAt)'
+        - 'article-undismissed(userId, articleId)'
+      selectors:
+        - dismissed.byUser
+      errors:
+        - AlreadyDismissedError
+    state_owned:
+      - dismissed
+    integration_points: []
+    acceptance_criteria_refs:
+      - AC-25
+      - AC-FEED-DISMISS-UNDO
+
+  - name: saved-api
+    kind: service
+    owned_paths:
+      - src/server/api/saved/**
+      - tests/saved-api/**
+    depends_on:
+      - auth-session
+      - saved-store
+    public_api:
+      routes: []
+      commands:
+        - 'save(articleId: string): Promise<void>'
+        - 'unsave(articleId: string): Promise<void>'
+        - 'list(page: { cursor?: string, limit: number }): Promise<SavedPage>'
+        - 'count(): Promise<number>'
+      functions:
+        - 'requireSessionUserId(cookie: string): Promise<string>'
+        - 'toSavedPage(rows: SavedRow[], cursor?: string): SavedPage'
+      errors:
+        - UnauthorizedSavedAccess
+    state_owned: []
+    integration_points:
+      - with: auth-session
+        contract: contract://session-read
+      - with: saved-store
+        contract: contract://saved-store-ops
+    acceptance_criteria_refs:
+      - AC-24
+      - AC-30
+      - AC-31
+      - AC-32
+      - AC-SAVED-PAGE
+      - AC-35
+      - FR-SAVED-1
+
+  # =====================================================================
+  # DESIGN TOKENS
+  # =====================================================================
+
+  - name: design-tokens
+    kind: library
+    owned_paths:
+      - src/styles/tokens.css
+      - design/mock.html
+      - tests/design-tokens/**
+    depends_on: []
+    public_api:
+      routes: []
+      commands: []
+      exports:
+        - "--bg"
+        - "--paper"
+        - "--chip"
+        - "--kbd-bg"
+        - "--ink"
+        - "--ink-2"
+        - "--muted"
+        - "--rule"
+        - "--rule-soft"
+        - "--signal"
+        - "--signal-ink"
+        - "--charcoal"
+        - "--font-display"
+        - "--font-body"
+        - "--font-mono"
+        - "--shadow-card"
+        - "--shadow-peek"
+    state_owned: []
+    integration_points: []
+    acceptance_criteria_refs:
+      - AC-V4

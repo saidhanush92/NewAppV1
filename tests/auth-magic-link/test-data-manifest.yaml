@@ -1,0 +1,244 @@
+schema_version: 1
+module: auth-magic-link
+
+fixtures:
+  # ── AC-1: requestMagicLink sends email via email-delivery.sendMagicLink ──────
+
+  - id: ac1-send-magic-link-happy-path
+    ac_id: AC-1
+    class: positive
+    description: >
+      requestMagicLink with a valid, non-rate-limited email calls sendMagicLink
+      exactly once and returns RequestResult { sent: true }.
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  - id: ac1-send-magic-link-email-in-payload
+    ac_id: AC-1
+    class: positive
+    description: >
+      sendMagicLink receives a payload whose 'to' field equals the caller's email
+      address and whose link field contains a non-empty magic-link URL.
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  - id: ac1-no-email-when-rate-limited
+    ac_id: AC-1
+    class: negative
+    description: >
+      When rate-limiter denies the request, sendMagicLink is never called
+      and requestMagicLink throws RateLimitedError.
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  - id: ac1-no-email-when-allowlist-blocked
+    ac_id: AC-1
+    class: negative
+    description: >
+      When the email domain is on the block list, sendMagicLink is never called
+      and requestMagicLink throws EmailNotAllowlistedError.
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  # ── AC-2: verifyMagicLink consumes token + creates session via auth-session ──
+
+  - id: ac2-verify-returns-session-cookie
+    ac_id: AC-2
+    class: positive
+    description: >
+      verifyMagicLink on a valid, unexpired token returns VerifyResult with a
+      sessionCookie that has httpOnly:true and secure:true.
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  - id: ac2-verify-delegates-to-create-session
+    ac_id: AC-2
+    class: positive
+    description: >
+      verifyMagicLink calls createSession from @server/auth/session with the
+      userId encoded in the token exactly once.
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  - id: ac2-verify-expired-no-session
+    ac_id: AC-2
+    class: negative
+    description: >
+      verifyMagicLink on an expired token throws TokenExpiredError and does NOT
+      call createSession.
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  - id: ac2-verify-unknown-token-no-session
+    ac_id: AC-2
+    class: negative
+    description: >
+      verifyMagicLink on a token that was never issued throws InvalidTokenError
+      and does NOT call createSession.
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  # ── AC-3: token expiry default 15 min; expired throws TokenExpiredError ──────
+
+  - id: ac3-issue-token-expiry-15min
+    ac_id: AC-3
+    class: positive
+    description: >
+      issueToken returns an expiresAt date approximately 15 minutes from now
+      (±1 second tolerance).
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  - id: ac3-consume-before-expiry-succeeds
+    ac_id: AC-3
+    class: positive
+    description: >
+      consumeToken succeeds when called 1 second before the 15-minute expiry
+      boundary (boundary: token is still valid).
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  - id: ac3-expired-token-throws
+    ac_id: AC-3
+    class: negative
+    description: >
+      consumeToken throws TokenExpiredError when the system clock has advanced
+      more than 15 minutes past token issuance.
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  - id: ac3-expired-at-boundary-throws
+    ac_id: AC-3
+    class: edge
+    description: >
+      consumeToken throws TokenExpiredError exactly at the expiresAt instant
+      (at-boundary condition: expired token is no longer valid).
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  # ── AC-6: rate-limiter check before issuing; RateLimitedError on exceeded ────
+
+  - id: ac6-rate-limiter-check-called
+    ac_id: AC-6
+    class: positive
+    description: >
+      requestMagicLink calls rate-limiter.check with a non-empty key derived
+      from the email address before issuing a token.
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  - id: ac6-rate-limiter-record-called-after-issue
+    ac_id: AC-6
+    class: positive
+    description: >
+      requestMagicLink calls rate-limiter.record after a successful token
+      issuance to consume one rate-limit slot.
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  - id: ac6-rate-limited-error-wraps-raw-error
+    ac_id: AC-6
+    class: negative
+    description: >
+      When rate-limiter.check throws RateLimitExceeded, requestMagicLink wraps
+      it in the module-owned RateLimitedError (not the raw limiter error).
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  - id: ac6-record-not-called-when-denied
+    ac_id: AC-6
+    class: negative
+    description: >
+      When rate-limiter.check denies, rate-limiter.record is never called
+      (no phantom usage is recorded).
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  - id: ac6-retry-after-ms-on-rate-limited-error
+    ac_id: AC-6
+    class: edge
+    description: >
+      RateLimitedError exposes a retryAfterMs field (number >= 0) so the UI
+      layer can display a countdown timer.
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  # ── FR-AUTH-1: single-use + InvalidTokenError + EmailNotAllowlistedError ─────
+
+  - id: fr-auth-1-single-use-second-consume-blocked
+    ac_id: FR-AUTH-1
+    class: negative
+    description: >
+      consumeToken throws TokenAlreadyUsedError on the second call with the
+      same token (single-use enforcement).
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  - id: fr-auth-1-token-already-used-distinct-from-expired
+    ac_id: FR-AUTH-1
+    class: negative
+    description: >
+      TokenAlreadyUsedError is a distinct error class from TokenExpiredError
+      (error class identity assertion).
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  - id: fr-auth-1-invalid-token-unknown
+    ac_id: FR-AUTH-1
+    class: negative
+    description: >
+      consumeToken throws InvalidTokenError for a token string that was never
+      issued by issueToken.
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  - id: fr-auth-1-invalid-token-empty-string
+    ac_id: FR-AUTH-1
+    class: edge
+    description: >
+      consumeToken throws InvalidTokenError for an empty string (degenerate
+      input guard).
+    path: tests/auth-magic-link/token-lifecycle.unit.test.ts
+
+  - id: fr-auth-1-email-not-allowlisted-blocks-request
+    ac_id: FR-AUTH-1
+    class: negative
+    description: >
+      requestMagicLink throws EmailNotAllowlistedError for an address whose
+      domain is on the block list, before touching rate-limiter or email seam.
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  - id: fr-auth-1-email-not-allowlisted-distinct-from-rate-limited
+    ac_id: FR-AUTH-1
+    class: negative
+    description: >
+      EmailNotAllowlistedError is a distinct error class from RateLimitedError
+      (error class identity assertion).
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+
+  - id: fr-auth-1-blocked-domain-multiple-entries
+    ac_id: FR-AUTH-1
+    class: negative
+    description: >
+      requestMagicLink throws EmailNotAllowlistedError for a second blocked domain
+      (@spam.example.org), ensuring the allowlist supports multiple blocked domains
+      via the MAGIC_LINK_BLOCKED_DOMAINS environment variable (comma-separated list).
+    path: tests/auth-magic-link/request-magic-link.unit.test.ts
+    config:
+      env_var: MAGIC_LINK_BLOCKED_DOMAINS
+      expected_value: "blocked.example.com,spam.example.org"
+      description: "Comma-separated list of email domains to block from magic-link auth"
+
+  # ── Journey fixtures ──────────────────────────────────────────────────────────
+
+  - id: journey-happy-path-request-verify-session
+    ac_id: AC-1
+    class: positive
+    description: >
+      Full journey: requestMagicLink → verifyMagicLink → session cookie returned.
+      Walks all flow steps end-to-end within the module's frozen seams.
+    path: tests/auth-magic-link/magic-link-flow.journey.test.ts
+
+  - id: journey-single-use-replay-blocked
+    ac_id: FR-AUTH-1
+    class: negative
+    description: >
+      Journey: after verifyMagicLink succeeds once, a second call with the same
+      token throws TokenAlreadyUsedError (replay attack blocked).
+    path: tests/auth-magic-link/magic-link-flow.journey.test.ts
+
+  - id: journey-expired-token-no-session
+    ac_id: AC-3
+    class: negative
+    description: >
+      Journey: requestMagicLink succeeds but user clicks link after 15-minute
+      window; verifyMagicLink throws TokenExpiredError and no session is created.
+    path: tests/auth-magic-link/magic-link-flow.journey.test.ts
+
+  - id: journey-rate-limited-no-email
+    ac_id: AC-6
+    class: negative
+    description: >
+      Journey: rate limit exhausted; requestMagicLink throws RateLimitedError
+      and no email is dispatched.
+    path: tests/auth-magic-link/magic-link-flow.journey.test.ts

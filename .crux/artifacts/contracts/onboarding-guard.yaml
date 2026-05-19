@@ -1,0 +1,18 @@
+id: contract://onboarding-guard
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [user-prefs]
+consumers: [routing]
+shape:
+  selectors:
+    "prefs.onboardingComplete": "boolean"
+  request:
+    needsOnboarding:
+      userId: "string"
+  response:
+    needsOnboarding:
+      redirectTo: "string | null"
+bindings:
+  typescript:
+    symbol: "@server/prefs#needsOnboarding"

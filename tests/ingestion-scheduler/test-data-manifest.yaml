@@ -1,0 +1,177 @@
+schema_version: 1
+module: ingestion-scheduler
+fixtures:
+  # AC-10 / FR-ING-1: batch fan-out
+  - id: cron-trigger-fans-out-to-3-sources
+    ac_id: AC-10
+    class: positive
+    description: Cron-triggered batch calls all three source adapters exactly once
+
+  - id: cron-trigger-calls-dedup-after-fanout
+    ac_id: FR-ING-1
+    class: positive
+    description: Combined articles from all sources are passed to deduplicateArticles
+
+  - id: cron-trigger-calls-summarizer-within-cost-cap
+    ac_id: AC-10
+    class: positive
+    description: summarizeBatch is called after dedup when cost cap is within budget
+
+  - id: cron-trigger-emits-batch-started
+    ac_id: AC-10
+    class: positive
+    description: batch-started event is emitted before source fetches begin
+
+  - id: cron-trigger-emits-batch-finished
+    ac_id: AC-10
+    class: positive
+    description: batch-finished event is emitted after all processing, after batch-started
+
+  - id: manual-trigger-same-fanout-flow
+    ac_id: FR-ING-1
+    class: positive
+    description: Manual trigger invokes the same 3-source fan-out as cron trigger
+
+  - id: manual-trigger-emits-start-and-finish
+    ac_id: FR-ING-1
+    class: positive
+    description: batch-started and batch-finished are emitted for manual trigger
+
+  # AC-COST: cost-cap gating of summarizer
+  - id: cost-cap-exceeded-skips-summarizer
+    ac_id: AC-COST
+    class: negative
+    description: summarizeBatch is NOT called when checkCostCap returns withinCap false
+
+  - id: cost-cap-exceeded-sets-summarization-skipped-flag
+    ac_id: AC-COST
+    class: negative
+    description: BatchResult.summarizationSkipped is true when cost cap is exceeded
+
+  - id: cost-cap-exceeded-batch-still-completes
+    ac_id: AC-COST
+    class: edge
+    description: Batch still dedupes and emits batch-finished even when summarizer is skipped
+
+  - id: cost-cap-within-budget-calls-summarizer
+    ac_id: AC-COST
+    class: positive
+    description: summarizeBatch IS called when checkCostCap returns withinCap true
+
+  # AC-14: circuit breaker
+  - id: circuit-opens-after-n-consecutive-failures
+    ac_id: AC-14
+    class: negative
+    description: newsapi-circuit-open event emitted after consecutive newsapi failures hit threshold
+
+  - id: circuit-open-event-includes-threshold-count
+    ac_id: AC-14
+    class: positive
+    description: newsapi-circuit-open event string carries the numeric failure threshold
+
+  - id: circuit-open-other-sources-continue
+    ac_id: AC-14
+    class: edge
+    description: gdelt and rss are still fetched when newsapi circuit is open
+
+  - id: circuit-open-not-emitted-on-success
+    ac_id: AC-14
+    class: negative
+    description: newsapi-circuit-open is NOT in eventsEmitted when newsapi succeeds
+
+  - id: daily-quota-counter-increments
+    ac_id: AC-14
+    class: positive
+    description: ingest.newsapiDailyCount selector increments after each successful newsapi fetch
+
+  - id: daily-quota-counter-is-numeric
+    ac_id: AC-14
+    class: positive
+    description: ingest.newsapiDailyCount selector returns a number type
+
+  - id: daily-cap-skips-newsapi-in-batch
+    ac_id: AC-14
+    class: negative
+    description: newsapi source is listed in sourcesSkipped when daily cap error is returned
+
+  # AC-NEWSAPI-ALERT: hard-stop + email alert
+  - id: hard-stop-emitted-after-extended-failure
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: newsapi-circuit-hard-stop event emitted after hard-stop threshold is reached
+
+  - id: hard-stop-sends-email-alert
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert is called with type newsapi-circuit-hard-stop when hard-stop is reached
+
+  - id: no-alert-email-before-hard-stop
+    ac_id: AC-NEWSAPI-ALERT
+    class: edge
+    description: sendAlert is NOT called when circuit is open but hard-stop not yet reached
+
+  # pauseSource / resumeSource (AC-10 state ownership)
+  - id: pause-newsapi-skips-fetch
+    ac_id: AC-10
+    class: positive
+    description: fetchBatch for newsapi is not called after pauseSource newsapi
+
+  - id: pause-gdelt-skips-fetch
+    ac_id: AC-10
+    class: positive
+    description: fetchBatch for gdelt is not called after pauseSource gdelt
+
+  - id: pause-rss-skips-fetch
+    ac_id: AC-10
+    class: positive
+    description: fetchBatch for rss is not called after pauseSource rss
+
+  - id: pause-one-source-others-still-run
+    ac_id: AC-10
+    class: edge
+    description: The other two sources are still fetched when only one is paused
+
+  - id: pause-adds-source-to-sources-skipped
+    ac_id: AC-10
+    class: positive
+    description: BatchResult.sourcesSkipped contains the paused source name
+
+  - id: resume-re-enables-paused-source
+    ac_id: AC-10
+    class: positive
+    description: fetchBatch is called again for newsapi after resumeSource newsapi
+
+  - id: resume-removes-source-from-skipped
+    ac_id: AC-10
+    class: positive
+    description: Resumed source is not listed in BatchResult.sourcesSkipped
+
+  - id: resume-never-paused-no-error
+    ac_id: AC-10
+    class: edge
+    description: resumeSource on a source that was never paused resolves without error
+
+  - id: pause-idempotent-resume-restores
+    ac_id: AC-10
+    class: edge
+    description: Pausing a source twice and resuming once leaves it active
+
+  - id: pause-returns-paused-state
+    ac_id: AC-10
+    class: positive
+    description: pauseSource return value indicates the source is paused
+
+  - id: resume-returns-active-state
+    ac_id: AC-10
+    class: positive
+    description: resumeSource return value indicates the source is no longer paused
+
+  - id: last-run-status-selector-null-before-first-run
+    ac_id: AC-10
+    class: edge
+    description: ingest.lastRunStatus selector returns null/undefined before any batch has run
+
+  - id: last-run-status-selector-returns-batch-result
+    ac_id: AC-10
+    class: positive
+    description: ingest.lastRunStatus selector returns BatchResult shape after a successful run

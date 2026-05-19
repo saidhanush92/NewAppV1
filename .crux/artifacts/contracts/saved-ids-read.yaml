@@ -1,0 +1,16 @@
+id: contract://saved-ids-read
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [saved-store]
+consumers: [feed-api]
+shape:
+  request:
+    getSavedIds:
+      userId: "string"
+  response:
+    getSavedIds:
+      ids: "string[]"
+bindings:
+  typescript:
+    symbol: "@server/stores/saved#getSavedIds"

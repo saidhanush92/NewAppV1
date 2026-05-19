@@ -1,0 +1,18 @@
+id: contract://article-by-id
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [feed-api]
+consumers: [article-detail-ui]
+shape:
+  request:
+    fetchArticleById:
+      articleId: "string"
+  response:
+    fetchArticleById:
+      article: "ArticleDetail"
+errors:
+  - FeedQueryError
+bindings:
+  typescript:
+    symbol: "@server/api/feed#fetchArticleById"

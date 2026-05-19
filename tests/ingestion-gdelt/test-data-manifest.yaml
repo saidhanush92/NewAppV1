@@ -1,0 +1,350 @@
+schema_version: 1
+module: ingestion-gdelt
+fixtures:
+  # ─── AC-10: Scheduled ingestion — fetchBatch completes and returns articles ───
+
+  - id: fetch-batch-happy-path-returns-articles
+    ac_id: AC-10
+    class: positive
+    description: >
+      fetchBatch returns a non-empty array of articles when the GDELT DOC API
+      responds with valid article objects. Each article has url, title, source,
+      publishedAt (Date), and rawSource="gdelt".
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-targets-gdeltproject-domain
+    ac_id: AC-10
+    class: positive
+    description: >
+      fetchBatch sends its HTTP request to the gdeltproject.org domain,
+      confirming the correct external API is targeted for the ingestion run.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-single-http-request-per-call
+    ac_id: AC-10
+    class: positive
+    description: >
+      A single fetchBatch invocation issues exactly one HTTP request to
+      the GDELT API. Confirms the ingestion cadence is not amplified by
+      internal paging within a single call.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-since-in-request-url
+    ac_id: AC-10
+    class: positive
+    description: >
+      The since timestamp passed to fetchBatch is reflected in the GDELT
+      API request URL as a startdatetime or equivalent parameter, ensuring
+      time-windowed ingestion.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  # ─── AC-11: Normalized schema — required fields present on every article ──────
+
+  - id: normalize-maps-url-field
+    ac_id: AC-11
+    class: positive
+    description: >
+      normalize maps the GDELT article url field to the NormalizedArticle url
+      field, preserving the full canonical URL.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-maps-title-field
+    ac_id: AC-11
+    class: positive
+    description: >
+      normalize maps the GDELT article title field exactly to the
+      NormalizedArticle title field.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-parses-seendate-to-date-instance
+    ac_id: AC-11
+    class: positive
+    description: >
+      normalize parses the GDELT seendate field (YYYYMMDDTHHMMSSZ format) to
+      a JavaScript Date instance for the publishedAt field of NormalizedArticle.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-uses-domain-as-source
+    ac_id: AC-11
+    class: positive
+    description: >
+      normalize uses the GDELT domain field as the source field on
+      NormalizedArticle, providing a consistent source identifier.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-sets-rawsource-gdelt
+    ac_id: AC-11
+    class: positive
+    description: >
+      normalize sets rawSource="gdelt" on every NormalizedArticle regardless
+      of the source domain, enabling provenance tracking.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-strips-utm-source
+    ac_id: AC-11
+    class: positive
+    description: >
+      normalize strips the utm_source query parameter from the article URL
+      when producing the canonical URL for NormalizedArticle.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-strips-utm-medium
+    ac_id: AC-11
+    class: positive
+    description: >
+      normalize strips utm_medium from article URLs while preserving
+      non-tracking query parameters.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-strips-fbclid
+    ac_id: AC-11
+    class: positive
+    description: >
+      normalize strips the fbclid tracking parameter from GDELT article URLs.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-strips-all-tracking-params
+    ac_id: AC-11
+    class: positive
+    description: >
+      normalize strips utm_source, utm_medium, fbclid simultaneously, keeping
+      non-tracking params intact.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-lowercases-url-host
+    ac_id: AC-11
+    class: positive
+    description: >
+      normalize lowercases the host portion of article URLs (e.g.
+      WWW.Reuters.COM → www.reuters.com) to ensure canonical URL consistency.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-no-trailing-question-mark
+    ac_id: AC-11
+    class: edge
+    description: >
+      normalize does not produce a trailing ? when all query params have been
+      stripped from an article URL.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: fetch-batch-per-article-schema-validation-drops-invalid
+    ac_id: AC-11
+    class: negative
+    description: >
+      fetchBatch drops articles missing url from the normalized batch without
+      throwing. Only the 1 valid article in the fixture is returned.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: normalize-discards-null-url
+    ac_id: AC-11
+    class: negative
+    description: >
+      normalize discards an article with a null url and returns only the
+      remaining valid articles.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-discards-empty-url
+    ac_id: AC-11
+    class: negative
+    description: >
+      normalize discards an article with an empty string url and returns only
+      the remaining valid articles.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-discards-null-title
+    ac_id: AC-11
+    class: negative
+    description: >
+      normalize discards an article with a null title and returns only the
+      remaining valid articles.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-discards-empty-title
+    ac_id: AC-11
+    class: negative
+    description: >
+      normalize discards an article with an empty string title and returns
+      only the remaining valid articles.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-discards-invalid-seendate-string
+    ac_id: AC-11
+    class: negative
+    description: >
+      normalize discards an article with an unparseable seendate string
+      (e.g. "not-a-date") without throwing, returning only valid articles.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-discards-null-seendate
+    ac_id: AC-11
+    class: negative
+    description: >
+      normalize discards an article with a null seendate without throwing,
+      returning only valid articles.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-returns-empty-array-all-invalid
+    ac_id: AC-11
+    class: edge
+    description: >
+      normalize returns an empty array when every article in the batch is
+      missing a required field (url or title), confirming no partial crashes.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-no-throw-on-empty-articles-array
+    ac_id: AC-11
+    class: edge
+    description: >
+      normalize does not throw when the articles array is empty; returns [].
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  # ─── AC-12: Staleness filter — articles older than 7 days are dropped ─────────
+
+  - id: fetch-batch-drops-stale-keeps-recent
+    ac_id: AC-12
+    class: positive
+    description: >
+      fetchBatch drops articles whose seendate is more than 7 days before the
+      run time and includes recent articles in the returned batch.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-all-stale-returns-empty
+    ac_id: AC-12
+    class: negative
+    description: >
+      fetchBatch returns [] without throwing when all articles in the batch
+      are older than 7 days.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: normalize-drops-stale-article-8-days
+    ac_id: AC-12
+    class: negative
+    description: >
+      normalize drops an article with seendate 8 days in the past (outside the
+      7-day window) and keeps an article with seendate 1 hour ago.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-keeps-boundary-article-7-days
+    ac_id: AC-12
+    class: edge
+    description: >
+      normalize keeps an article whose seendate is exactly 7 days ago
+      (boundary — not yet stale). The 7-day window uses a strict greater-than
+      comparison so exactly-7-day-old articles are valid.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-drops-all-stale-returns-empty
+    ac_id: AC-12
+    class: edge
+    description: >
+      normalize returns [] when every article in the batch is older than 7 days,
+      without throwing.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  # ─── AC-13: Per-article failures do not halt the batch ───────────────────────
+
+  - id: fetch-batch-partial-success-skips-bad-articles
+    ac_id: AC-13
+    class: positive
+    description: >
+      fetchBatch returns the 2 valid articles and skips the 1 malformed article
+      (missing url) in a 3-article batch — batch completes successfully.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-all-bad-returns-empty-no-throw
+    ac_id: AC-13
+    class: negative
+    description: >
+      fetchBatch returns [] without throwing when every article in the batch
+      fails parsing (null url, empty url, null title).
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: normalize-partial-success-2-of-4-valid
+    ac_id: AC-13
+    class: positive
+    description: >
+      normalize returns exactly 2 valid articles out of 4 when 2 have missing
+      required fields, confirming per-article error isolation.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-all-bad-no-throw
+    ac_id: AC-13
+    class: negative
+    description: >
+      normalize does not throw when every article in the batch has a missing
+      required field — returns [] and swallows per-article errors.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  # ─── Error types: GdeltHttpError, SchemaValidationFailed ─────────────────────
+
+  - id: fetch-batch-throws-gdelt-http-error-on-500
+    ac_id: AC-10
+    class: negative
+    description: >
+      fetchBatch throws GdeltHttpError (with statusHint=500) when the GDELT
+      API returns a 500 Internal Server Error response.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-throws-gdelt-http-error-on-503
+    ac_id: AC-10
+    class: negative
+    description: >
+      fetchBatch throws GdeltHttpError when the GDELT API returns a 503
+      Service Unavailable response.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-throws-gdelt-http-error-on-network-failure
+    ac_id: AC-10
+    class: negative
+    description: >
+      fetchBatch wraps a fetch() TypeError (network failure / DNS error) in
+      GdeltHttpError — never surfaces a bare TypeError to callers.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-throws-schema-validation-on-missing-articles-array
+    ac_id: AC-11
+    class: negative
+    description: >
+      fetchBatch throws SchemaValidationFailed when the GDELT response body
+      is valid JSON but lacks the articles array entirely.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-throws-schema-validation-on-non-json-body
+    ac_id: AC-11
+    class: negative
+    description: >
+      fetchBatch throws SchemaValidationFailed when response.json() rejects
+      with a SyntaxError (e.g. GDELT returned an HTML error page).
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-throws-gdelt-http-error-on-404
+    ac_id: AC-10
+    class: negative
+    description: >
+      fetchBatch throws GdeltHttpError when the GDELT API returns a 404
+      Not Found response, treating client errors as HTTP failures.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: fetch-batch-startdatetime-parameter-exact
+    ac_id: AC-10
+    class: positive
+    description: >
+      fetchBatch includes the since timestamp in the request URL as a
+      startdatetime parameter (YYYYMMDD format), verified via regex match.
+    path: tests/ingestion-gdelt/fetch-batch.unit.test.ts
+
+  - id: normalize-boundary-7-days-inclusive
+    ac_id: AC-12
+    class: edge
+    description: >
+      normalize keeps an article with seendate exactly 7 days in the past,
+      using fixed system time via vi.setSystemTime for boundary precision.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts
+
+  - id: normalize-boundary-beyond-7-days-exclusive
+    ac_id: AC-12
+    class: edge
+    description: >
+      normalize drops an article with seendate just beyond 7 days in the past,
+      confirming the 7-day boundary is exclusive for articles older than that.
+    path: tests/ingestion-gdelt/normalize.unit.test.ts

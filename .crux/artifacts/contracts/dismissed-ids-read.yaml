@@ -1,0 +1,16 @@
+id: contract://dismissed-ids-read
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [dismissed-store]
+consumers: [feed-api]
+shape:
+  request:
+    getDismissedIds:
+      userId: "string"
+  response:
+    getDismissedIds:
+      ids: "string[]"
+bindings:
+  typescript:
+    symbol: "@server/stores/dismissed#getDismissedIds"

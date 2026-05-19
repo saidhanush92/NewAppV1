@@ -1,0 +1,138 @@
+schema_version: 1
+module: user-prefs
+
+fixtures:
+
+  # ---------------------------------------------------------------------------
+  # AC-7: First-time user is routed to /onboarding
+  # ---------------------------------------------------------------------------
+
+  - id: ac7-fresh-user-null-topics
+    ac_id: AC-7
+    class: positive
+    description: Newly seeded user has null topics and null last_login_at — correct first-time routing state
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: ac7-touch-last-login-stamps-timestamp
+    ac_id: AC-7
+    class: positive
+    description: touchLastLogin sets last_login_at to approximately now on first magic-link call
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: ac7-onboarding-complete-false-selector
+    ac_id: AC-7
+    class: negative
+    description: getPrefs selector returns onboardingComplete=false when topics is null and last_login_at is null
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  # ---------------------------------------------------------------------------
+  # AC-9: Selected topics persist and route to feed
+  # ---------------------------------------------------------------------------
+
+  - id: ac9-set-topics-persists-to-db
+    ac_id: AC-9
+    class: positive
+    description: setTopics(["tech","science"]) writes exactly that array to users.topics in Postgres
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: ac9-set-topics-replaces-prior-selection
+    ac_id: AC-9
+    class: positive
+    description: setTopics replaces an existing topics array with the new selection
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: ac9-prefs-topics-selector-reflects-stored-value
+    ac_id: AC-9
+    class: positive
+    description: getPrefs selector returns the persisted topics array immediately after setTopics
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: ac9-single-topic-minimum-valid
+    ac_id: AC-9
+    class: edge
+    description: setTopics with exactly one topic (minimum valid selection) persists correctly
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: ac9-all-five-topics-maximum-valid
+    ac_id: AC-9
+    class: edge
+    description: setTopics with all five valid topics persists all of them
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  # ---------------------------------------------------------------------------
+  # AC-36: Topic changes take effect on next feed query
+  # ---------------------------------------------------------------------------
+
+  - id: ac36-topic-change-persisted-immediately
+    ac_id: AC-36
+    class: positive
+    description: Updating topics from ["tech"] to ["tech","science"] immediately reflects in Postgres
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: ac36-selector-no-stale-cache
+    ac_id: AC-36
+    class: positive
+    description: prefs.topics selector reads fresh value after update — no stale cache
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: ac36-topics-updated-event-emitted
+    ac_id: AC-36
+    class: positive
+    description: topics-updated event is emitted with correct userId and topics payload on setTopics
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  # ---------------------------------------------------------------------------
+  # AC-37: Settings enforces ≥1 topic invariant
+  # ---------------------------------------------------------------------------
+
+  - id: ac37-zero-topics-throws-error
+    ac_id: AC-37
+    class: negative
+    description: setTopics([]) throws ZeroTopicsError with code ZERO_TOPICS
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: ac37-db-unchanged-after-zero-topics-error
+    ac_id: AC-37
+    class: negative
+    description: Postgres row retains prior topics array after ZeroTopicsError — no partial write
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: ac37-error-code-zero-topics
+    ac_id: AC-37
+    class: negative
+    description: ZeroTopicsError instance carries code property equal to "ZERO_TOPICS"
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  # ---------------------------------------------------------------------------
+  # FR-ONB-1: Onboarding marks onboarded_at and fires onboarding-completed event
+  # ---------------------------------------------------------------------------
+
+  - id: fr-onb1-mark-onboarding-complete-sets-timestamp
+    ac_id: FR-ONB-1
+    class: positive
+    description: markOnboardingComplete sets users.onboarded_at to approximately now
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: fr-onb1-selector-onboarding-complete-true
+    ac_id: FR-ONB-1
+    class: positive
+    description: getPrefs selector returns onboardingComplete=true after markOnboardingComplete
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: fr-onb1-onboarding-completed-event-emitted
+    ac_id: FR-ONB-1
+    class: positive
+    description: onboarding-completed event is emitted with correct userId
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: fr-onb1-idempotent-does-not-reset-timestamp
+    ac_id: FR-ONB-1
+    class: edge
+    description: Calling markOnboardingComplete twice does not reset onboarded_at to a later time
+    path: tests/user-prefs/user-prefs.integration.test.ts
+
+  - id: fr-onb1-existing-onboarded-at-reports-complete
+    ac_id: FR-ONB-1
+    class: positive
+    description: A user with a non-null onboarded_at in the DB reports onboardingComplete=true via selector
+    path: tests/user-prefs/user-prefs.integration.test.ts

@@ -1,0 +1,46 @@
+{
+  "total_score": 7,
+  "per_check": [
+    {
+      "check_id": "canonical_state_owner",
+      "passed": true,
+      "detail": "27 state keys, each with exactly one owner"
+    },
+    {
+      "check_id": "public_apis_specified",
+      "passed": true,
+      "detail": "25 modules, all public_api shapes satisfy kind-specific required fields"
+    },
+    {
+      "check_id": "integration_points_typed",
+      "passed": true,
+      "detail": "all integration_points use canonical contract:// refs; all depends_on edges justified by integration_point or shared_state_read"
+    },
+    {
+      "check_id": "all_acs_owned",
+      "passed": true,
+      "detail": "all PRD ACs (FR-AUTH-1, FR-ONB-1, FR-ING-1, FR-DEDUP-1, FR-SUM-1, FR-FEED-1, FR-SAVED-1, FR-DETAIL-1, FR-SET-1 + prior set) owned by a module"
+    },
+    {
+      "check_id": "dag_acyclic",
+      "passed": true,
+      "detail": "25 modules, depends_on DAG is acyclic"
+    },
+    {
+      "check_id": "no_path_overlap",
+      "passed": true,
+      "detail": "no overlapping owned_paths across 25 modules"
+    },
+    {
+      "check_id": "no_unresolved_contract_refs",
+      "passed": true,
+      "detail": "all integration_point contract refs resolve to existing contract files under .crux/artifacts/contracts/ with matching id/owners/consumers"
+    }
+  ],
+  "strategy_from_score": "parallel_builders",
+  "downgrade_reasons": [],
+  "final_strategy": "parallel_builders",
+  "greenfield_ceiling_applied": false,
+  "coherence_vs_proven_reminder": "A high G3 score means the decomposition is coherent enough to attempt the selected build strategy. It does not mean the seams are proven. G7A proves them. (Codex §18.9)",
+  "note": "Regenerated after Gate 3 fixup (run m0d017e5-0000-4000-8000-000000000007). Authoritative re-run of the seam-readiness scorer requires a G3->G4 crux_advance_gate transition; this file reflects manual application of the 7 mechanical checks against the rewritten modules.contract.yaml and the 32 contract stubs under .crux/artifacts/contracts/."
+}

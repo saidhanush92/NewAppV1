@@ -1,0 +1,18 @@
+id: contract://dedup-pipeline
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [dedup]
+consumers: [ingestion-scheduler]
+shape:
+  request:
+    runPipeline:
+      articles: "NormalizedArticle[]"
+  response:
+    runPipeline:
+      kept: "NormalizedArticle[]"
+      droppedUrl: "number"
+      droppedTrgm: "number"
+bindings:
+  typescript:
+    symbol: "@server/dedup#runPipeline"

@@ -1,0 +1,50 @@
+schema_version: 1
+# Architecture rules — NewsApp · Gate 5
+# Enforced by:
+#   - G5 → G6 gate check (architectureRulesCheck)
+#   - Sprint 29 contract-lock generator (shared_types_location)
+#   - Sprint 22 build-time review (state_mutation.only_owner_may_mutate)
+#
+# Custom predicates (read_path_isolation, monitoring.summary_failed_rate_alert,
+# article_body_rendering, dismiss_undo_grace) live in architecture.md §4 + §6;
+# this file holds only the 6 schema-canonical rule sections.
+
+rules:
+
+  # Sprint 22 — only the state-owner module may mutate state.value
+  # owned keys. Build-review rejects writes from non-owner modules.
+  state_mutation:
+    only_owner_may_mutate: true
+    cross_module_mutation_via:
+      - "owner.command()"
+      - "owner.query()"
+
+  # Top-level router lives in the Next.js app-shell module.
+  routing:
+    owner_module: app-shell
+    sub_route_ownership_via: "routing module owns src/app/<route>/page.tsx"
+
+  # Module-to-module communication. NewsApp uses direct in-process
+  # function calls (typed imports) between server-side modules.
+  communication:
+    allowed_patterns:
+      - "direct-call"
+      - "rest-api"
+    forbidden_patterns:
+      - "event-bus"
+      - "redis-pubsub"
+      - "shared-mutable-singleton"
+
+  # Sprint 29 — shared TS types live under src/shared-types/**.
+  shared_types:
+    location: "src/shared-types/**"
+    frozen_after: G5
+
+  # Cross-cutting error handling.
+  errors:
+    taxonomy_location: "src/shared-types/errors.ts"
+    all_thrown_must_be: "AppError or AppError subclass"
+
+  # Secret handling — env-var-only per NFR-SEC.
+  secrets:
+    pattern: "env-var-only; never in src/**, tests/**, or design/**; gitleaks enforced in CI"

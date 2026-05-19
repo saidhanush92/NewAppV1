@@ -1,0 +1,207 @@
+schema_version: 1
+module: email-delivery
+fixtures:
+  # ── AC-1: Magic link delivery — positive fixtures ────────────────────────────
+
+  - id: send-magic-link-resolves-with-receipt
+    ac_id: AC-1
+    class: positive
+    description: sendMagicLink resolves to a DeliveryReceipt when vendor returns 200
+
+  - id: send-magic-link-receipt-has-message-id
+    ac_id: AC-1
+    class: positive
+    description: DeliveryReceipt from sendMagicLink contains a non-empty messageId string
+
+  - id: send-magic-link-receipt-has-accepted-at-date
+    ac_id: AC-1
+    class: positive
+    description: DeliveryReceipt from sendMagicLink contains an acceptedAt Date instance
+
+  - id: send-magic-link-receipt-echoes-recipient
+    ac_id: AC-1
+    class: positive
+    description: DeliveryReceipt.to equals the "to" argument passed to sendMagicLink
+
+  - id: send-magic-link-single-http-call
+    ac_id: AC-1
+    class: positive
+    description: sendMagicLink issues exactly one outbound HTTP request per invocation
+
+  - id: send-magic-link-body-contains-link
+    ac_id: AC-1
+    class: positive
+    description: The outbound request body from sendMagicLink contains the magic link URL
+
+  - id: send-magic-link-body-contains-recipient
+    ac_id: AC-1
+    class: positive
+    description: The outbound request body from sendMagicLink contains the recipient address
+
+  # ── AC-1: Magic link delivery — negative fixtures ────────────────────────────
+
+  - id: send-magic-link-429-throws-rate-limited
+    ac_id: AC-1
+    class: negative
+    description: sendMagicLink throws EmailVendorRateLimited (not generic EmailDeliveryFailed) on HTTP 429
+
+  - id: send-magic-link-429-not-generic-delivery-failed
+    ac_id: AC-1
+    class: negative
+    description: 429 from vendor surfaces as EmailVendorRateLimited specifically — type discrimination is correct
+
+  - id: send-magic-link-500-throws-delivery-failed
+    ac_id: AC-1
+    class: negative
+    description: sendMagicLink throws EmailDeliveryFailed with a non-empty message on HTTP 500
+
+  - id: send-magic-link-network-error-throws-delivery-failed
+    ac_id: AC-1
+    class: negative
+    description: sendMagicLink throws EmailDeliveryFailed when fetch() rejects with a TypeError
+
+  - id: send-magic-link-network-error-does-not-leak-type-error
+    ac_id: AC-1
+    class: negative
+    description: sendMagicLink wraps TypeError — raw TypeError does not escape the module boundary
+
+  - id: send-magic-link-empty-to-rejects
+    ac_id: AC-1
+    class: negative
+    description: sendMagicLink rejects when "to" argument is an empty string
+
+  - id: send-magic-link-whitespace-to-rejects
+    ac_id: AC-1
+    class: negative
+    description: sendMagicLink rejects when "to" argument is whitespace-only
+
+  - id: send-magic-link-empty-link-rejects
+    ac_id: AC-1
+    class: negative
+    description: sendMagicLink rejects when "link" argument is an empty string
+
+  - id: send-magic-link-whitespace-link-rejects
+    ac_id: AC-1
+    class: negative
+    description: sendMagicLink rejects when "link" argument is whitespace-only
+
+  - id: send-magic-link-invalid-url-rejects
+    ac_id: AC-1
+    class: negative
+    description: sendMagicLink rejects when "link" is not a valid URL string
+
+  # ── AC-NEWSAPI-ALERT: Operator alert delivery — positive fixtures ─────────────
+
+  - id: send-alert-resolves-with-receipt
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: sendAlert resolves to a DeliveryReceipt when vendor returns 200
+
+  - id: send-alert-receipt-has-message-id
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: DeliveryReceipt from sendAlert contains a non-empty messageId string
+
+  - id: send-alert-receipt-has-accepted-at-date
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: DeliveryReceipt from sendAlert contains an acceptedAt Date instance
+
+  - id: send-alert-receipt-echoes-recipient
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: DeliveryReceipt.to equals the "to" argument passed to sendAlert
+
+  - id: send-alert-single-http-call
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: sendAlert issues exactly one outbound HTTP request per invocation
+
+  - id: send-alert-receipt-message-id-exact
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: DeliveryReceipt.messageId from sendAlert equals 'alert-msg-001'
+
+  - id: send-alert-body-contains-subject
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: The outbound request body from sendAlert contains the subject string
+
+  - id: send-alert-body-contains-body-text
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: The outbound request body from sendAlert contains the body string
+
+  - id: send-alert-body-contains-recipient
+    ac_id: AC-NEWSAPI-ALERT
+    class: positive
+    description: The outbound request body from sendAlert contains the recipient address
+
+  # ── AC-NEWSAPI-ALERT: Operator alert delivery — negative fixtures ─────────────
+
+  - id: send-alert-429-throws-rate-limited
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert throws EmailVendorRateLimited when vendor returns 429
+
+  - id: send-alert-500-throws-delivery-failed
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert throws EmailDeliveryFailed with a non-empty message on HTTP 500
+
+  - id: send-alert-network-error-throws-delivery-failed
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert throws EmailDeliveryFailed when fetch() rejects with a TypeError
+
+  - id: send-alert-network-error-does-not-leak-type-error
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert wraps TypeError — raw TypeError does not escape the module boundary
+
+  - id: send-alert-empty-to-rejects
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert rejects when "to" argument is an empty string
+
+  - id: send-alert-whitespace-to-rejects
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert rejects when "to" argument is whitespace-only
+
+  - id: send-alert-empty-subject-rejects
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert rejects when "subject" argument is an empty string
+
+  - id: send-alert-whitespace-subject-rejects
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert rejects when "subject" argument is whitespace-only
+
+  - id: send-alert-empty-body-rejects
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert rejects when "body" argument is an empty string
+
+  - id: send-alert-whitespace-body-rejects
+    ac_id: AC-NEWSAPI-ALERT
+    class: negative
+    description: sendAlert rejects when "body" argument is whitespace-only
+
+  # ── Error class shape — edge fixtures ─────────────────────────────────────────
+
+  - id: email-delivery-failed-is-error-subclass
+    ac_id: AC-1
+    class: edge
+    description: EmailDeliveryFailed extends Error and has name="EmailDeliveryFailed"
+
+  - id: email-vendor-rate-limited-is-error-subclass
+    ac_id: AC-1
+    class: edge
+    description: EmailVendorRateLimited extends Error and has name="EmailVendorRateLimited"
+
+  - id: email-vendor-rate-limited-is-delivery-failed-subclass
+    ac_id: AC-1
+    class: edge
+    description: EmailVendorRateLimited is also an instanceof EmailDeliveryFailed — consumers can catch the base class

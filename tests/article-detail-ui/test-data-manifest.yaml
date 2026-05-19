@@ -1,0 +1,212 @@
+schema_version: 1
+module: article-detail-ui
+fixtures:
+  # AC-26 — Reader modal opens when article route is visited
+  - id: ac-26-reader-scrim-on-mount
+    ac_id: AC-26
+    class: positive
+    description: reader-scrim renders when ReaderModal mounts on /article/:id
+
+  - id: ac-26-reader-sheet-in-scrim
+    ac_id: AC-26
+    class: positive
+    description: reader-sheet is present inside reader-scrim after article loads
+
+  - id: ac-26-fetchArticleById-called-with-route-id
+    ac_id: AC-26
+    class: positive
+    description: fetchArticleById is called with the id from route params on mount
+
+  - id: ac-26-no-sheet-when-article-not-found
+    ac_id: AC-26
+    class: negative
+    description: reader-sheet is absent when fetchArticleById returns null
+
+  # AC-32 — Modal renders all required structural handles
+  - id: ac-32-reader-close-present
+    ac_id: AC-32
+    class: positive
+    description: reader-close button renders inside reader-sheet
+
+  - id: ac-32-reader-num-present
+    ac_id: AC-32
+    class: positive
+    description: reader-num element renders with non-empty content
+
+  - id: ac-32-reader-topic-present
+    ac_id: AC-32
+    class: positive
+    description: reader-topic label renders after article loads
+
+  - id: ac-32-reader-readtime-present
+    ac_id: AC-32
+    class: positive
+    description: reader-readtime element renders after article loads
+
+  - id: ac-32-reader-headline-present
+    ac_id: AC-32
+    class: positive
+    description: reader-headline element renders after article loads
+
+  - id: ac-32-detail-title-present
+    ac_id: AC-32
+    class: positive
+    description: detail-title element renders after article loads
+
+  - id: ac-32-reader-lede-present
+    ac_id: AC-32
+    class: positive
+    description: reader-lede element renders after article loads
+
+  - id: ac-32-reader-prose-present
+    ac_id: AC-32
+    class: positive
+    description: reader-prose element renders after article loads
+
+  - id: ac-32-reader-sources-present
+    ac_id: AC-32
+    class: positive
+    description: reader-sources element renders after article loads
+
+  - id: ac-32-detail-summary-present
+    ac_id: AC-32
+    class: positive
+    description: detail-summary element renders after article loads
+
+  - id: ac-32-detail-original-link-present
+    ac_id: AC-32
+    class: positive
+    description: detail-original-link element renders after article loads
+
+  - id: ac-32-reader-btn-save-present
+    ac_id: AC-32
+    class: positive
+    description: reader-btn-save button renders after article loads
+
+  - id: ac-32-reader-btn-dismiss-present
+    ac_id: AC-32
+    class: positive
+    description: reader-btn-dismiss button renders after article loads
+
+  - id: ac-32-handles-absent-when-not-found
+    ac_id: AC-32
+    class: negative
+    description: reader-headline, reader-btn-save, reader-btn-dismiss are absent when article is not found
+
+  # AC-33 — Save and dismiss buttons trigger correct server actions and events
+  - id: ac-33-reader-btn-save-calls-save
+    ac_id: AC-33
+    class: positive
+    description: clicking reader-btn-save calls save(userId, articleId) server action
+
+  - id: ac-33-reader-btn-save-dispatches-event
+    ac_id: AC-33
+    class: positive
+    description: clicking reader-btn-save dispatches save-from-detail CustomEvent with articleId
+
+  - id: ac-33-reader-btn-dismiss-calls-dismiss
+    ac_id: AC-33
+    class: positive
+    description: clicking reader-btn-dismiss calls dismiss(userId, articleId) server action
+
+  - id: ac-33-reader-btn-dismiss-dispatches-event
+    ac_id: AC-33
+    class: positive
+    description: clicking reader-btn-dismiss dispatches dismiss-from-detail CustomEvent with articleId
+
+  - id: ac-33-save-failure-no-crash
+    ac_id: AC-33
+    class: negative
+    description: save action failure does not unmount reader-sheet — error state visible
+
+  - id: ac-33-dismiss-failure-no-crash
+    ac_id: AC-33
+    class: negative
+    description: dismiss action failure does not unmount reader-sheet — error state visible
+
+  # AC-34 — reader-close fires close-reader and restores navigation
+  - id: ac-34-reader-close-dispatches-event
+    ac_id: AC-34
+    class: positive
+    description: clicking reader-close dispatches close-reader CustomEvent
+
+  - id: ac-34-reader-close-calls-router-back
+    ac_id: AC-34
+    class: positive
+    description: clicking reader-close calls router.back() to return to feed
+
+  - id: ac-34-reader-close-keyboard-activatable
+    ac_id: AC-34
+    class: positive
+    description: Enter key on reader-close triggers close-reader or router.back
+
+  - id: ac-34-scrim-click-fires-close
+    ac_id: AC-34
+    class: positive
+    description: clicking reader-scrim outside sheet fires close-reader or router.back
+
+  # FR-DETAIL-1 — Article metadata renders correctly
+  - id: fr-detail-1-reader-topic-content
+    ac_id: FR-DETAIL-1
+    class: positive
+    description: reader-topic shows the article topic label
+
+  - id: fr-detail-1-reader-readtime-content
+    ac_id: FR-DETAIL-1
+    class: positive
+    description: reader-readtime shows read time in minutes
+
+  - id: fr-detail-1-reader-headline-content
+    ac_id: FR-DETAIL-1
+    class: positive
+    description: reader-headline shows the article title text
+
+  - id: fr-detail-1-detail-title-content
+    ac_id: FR-DETAIL-1
+    class: positive
+    description: detail-title shows the article title text
+
+  - id: fr-detail-1-reader-lede-content
+    ac_id: FR-DETAIL-1
+    class: positive
+    description: reader-lede shows article body excerpt text
+
+  - id: fr-detail-1-reader-prose-content
+    ac_id: FR-DETAIL-1
+    class: positive
+    description: reader-prose shows non-empty article body content
+
+  - id: fr-detail-1-reader-sources-primary
+    ac_id: FR-DETAIL-1
+    class: positive
+    description: reader-sources lists the primary source name
+
+  - id: fr-detail-1-reader-sources-additional
+    ac_id: FR-DETAIL-1
+    class: positive
+    description: reader-sources lists additional source names
+
+  - id: fr-detail-1-reader-sources-empty
+    ac_id: FR-DETAIL-1
+    class: edge
+    description: reader-sources renders primary source only when additionalSources is empty
+
+  - id: fr-detail-1-detail-summary-content
+    ac_id: FR-DETAIL-1
+    class: positive
+    description: detail-summary shows the AI-generated summary text
+
+  - id: fr-detail-1-detail-original-link-href
+    ac_id: FR-DETAIL-1
+    class: positive
+    description: detail-original-link href points to the canonical article URL
+
+  - id: fr-detail-1-readtime-minimum-one
+    ac_id: FR-DETAIL-1
+    class: edge
+    description: reader-readtime shows 1 minute minimum when bodyExcerpt is very short
+
+  - id: fr-detail-1-summary-absent-when-failed
+    ac_id: FR-DETAIL-1
+    class: negative
+    description: detail-summary is absent or empty when summaryFailed is true

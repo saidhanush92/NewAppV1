@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "totalResults": 3,
+  "articles": [
+    {
+      "source": { "id": "techcrunch", "name": "TechCrunch" },
+      "author": "Jane Doe",
+      "title": "Valid Article With All Fields",
+      "description": "This article has all required fields.",
+      "url": "https://techcrunch.com/2026/05/17/valid-article/",
+      "urlToImage": "https://techcrunch.com/images/valid.jpg",
+      "publishedAt": "2026-05-17T08:00:00Z",
+      "content": "Full article content here..."
+    },
+    {
+      "source": { "id": "some-source", "name": "Some Source" },
+      "author": "Nobody",
+      "title": null,
+      "description": "This article is missing a title.",
+      "url": "https://somesite.com/article-no-title/",
+      "urlToImage": null,
+      "publishedAt": "2026-05-17T08:00:00Z",
+      "content": "Content here..."
+    },
+    {
+      "source": { "id": "other-source", "name": "Other Source" },
+      "author": "Someone",
+      "title": "Article Missing URL",
+      "description": "This article has no URL.",
+      "url": null,
+      "urlToImage": null,
+      "publishedAt": "2026-05-17T08:00:00Z",
+      "content": "Content here..."
+    }
+  ]
+}

@@ -1,0 +1,389 @@
+schema_version: 1
+generated_at: 2026-05-18T10:18:36.753Z
+generated_by: g7a-completion
+contracts:
+  - id: contract://article-by-id
+    version: 1
+    state: frozen
+    owners:
+      - feed-api
+    consumers:
+      - article-detail-ui
+    bindings_hash: 7c45fab7
+  - id: contract://check-rate-limit
+    version: 1
+    state: frozen
+    owners:
+      - rate-limiter
+    consumers:
+      - auth-magic-link
+      - feed-api
+    bindings_hash: 7c45fab7
+  - id: contract://cost-check
+    version: 1
+    state: frozen
+    owners:
+      - cost-monitor
+    consumers:
+      - ingestion-scheduler
+      - summarizer
+    bindings_hash: 7c45fab7
+  - id: contract://cost-record
+    version: 1
+    state: frozen
+    owners:
+      - cost-monitor
+    consumers:
+      - summarizer
+    bindings_hash: 7c45fab7
+  - id: contract://create-session
+    version: 1
+    state: frozen
+    owners:
+      - auth-session
+    consumers:
+      - auth-magic-link
+    bindings_hash: 7c45fab7
+  - id: contract://dedup-input
+    version: 1
+    state: frozen
+    owners:
+      - dedup
+    consumers:
+      - ingestion-newsapi
+      - ingestion-gdelt
+      - ingestion-rss
+    bindings_hash: 7c45fab7
+  - id: contract://dedup-pipeline
+    version: 1
+    state: frozen
+    owners:
+      - dedup
+    consumers:
+      - ingestion-scheduler
+    bindings_hash: 7c45fab7
+  - id: contract://design-tokens-css
+    version: 1
+    state: frozen
+    owners:
+      - design-tokens
+    consumers:
+      - app-shell
+      - feed-ui
+      - article-detail-ui
+      - saved-list-ui
+      - settings-ui
+      - auth-ui
+      - onboarding-ui
+    bindings_hash: 7c45fab7
+  - id: contract://dismiss-article
+    version: 1
+    state: frozen
+    owners:
+      - dismissed-store
+    consumers:
+      - feed-ui
+      - article-detail-ui
+    bindings_hash: 7c45fab7
+  - id: contract://dismissed-ids-read
+    version: 1
+    state: frozen
+    owners:
+      - dismissed-store
+    consumers:
+      - feed-api
+    bindings_hash: 7c45fab7
+  - id: contract://feed-candidates
+    version: 1
+    state: frozen
+    owners:
+      - feed-api
+    consumers:
+      - feed-ui
+    bindings_hash: 7c45fab7
+  - id: contract://ingestion-source
+    version: 1
+    state: frozen
+    owners:
+      - ingestion-newsapi
+      - ingestion-gdelt
+      - ingestion-rss
+    consumers:
+      - ingestion-scheduler
+    bindings_hash: 7c45fab7
+  - id: contract://initial-topics
+    version: 1
+    state: frozen
+    owners:
+      - user-prefs
+    consumers:
+      - onboarding-ui
+    bindings_hash: 7c45fab7
+  - id: contract://logout
+    version: 1
+    state: frozen
+    owners:
+      - auth-session
+    consumers:
+      - settings-ui
+    bindings_hash: 7c45fab7
+  - id: contract://onboarding-guard
+    version: 1
+    state: frozen
+    owners:
+      - user-prefs
+    consumers:
+      - routing
+    bindings_hash: 7c45fab7
+  - id: contract://prefs-read
+    version: 1
+    state: frozen
+    owners:
+      - user-prefs
+    consumers:
+      - feed-ui
+      - feed-api
+    bindings_hash: 7c45fab7
+  - id: contract://rage-dismiss-aggregate
+    version: 1
+    state: frozen
+    owners:
+      - feed-api
+    consumers:
+      - settings-ui
+    bindings_hash: 7c45fab7
+  - id: contract://request-magic-link
+    version: 1
+    state: frozen
+    owners:
+      - auth-magic-link
+    consumers:
+      - auth-ui
+    bindings_hash: 7c45fab7
+  - id: contract://route-guard
+    version: 1
+    state: frozen
+    owners:
+      - auth-session
+    consumers:
+      - routing
+    bindings_hash: 7c45fab7
+  - id: contract://routing-mount
+    version: 1
+    state: frozen
+    owners:
+      - routing
+    consumers:
+      - app-shell
+    bindings_hash: 7c45fab7
+  - id: contract://save-article
+    version: 1
+    state: frozen
+    owners:
+      - saved-api
+    consumers:
+      - feed-ui
+      - article-detail-ui
+    bindings_hash: 7c45fab7
+  - id: contract://saved-count
+    version: 1
+    state: frozen
+    owners:
+      - saved-api
+    consumers:
+      - app-shell
+      - settings-ui
+    bindings_hash: 7c45fab7
+  - id: contract://saved-ids-read
+    version: 1
+    state: frozen
+    owners:
+      - saved-store
+    consumers:
+      - feed-api
+    bindings_hash: 7c45fab7
+  - id: contract://saved-list-page
+    version: 1
+    state: frozen
+    owners:
+      - saved-api
+    consumers:
+      - saved-list-ui
+    bindings_hash: 7c45fab7
+  - id: contract://saved-store-ops
+    version: 1
+    state: frozen
+    owners:
+      - saved-store
+    consumers:
+      - saved-api
+    bindings_hash: 7c45fab7
+  - id: contract://send-magic-link-email
+    version: 1
+    state: frozen
+    owners:
+      - email-delivery
+    consumers:
+      - auth-magic-link
+    bindings_hash: 7c45fab7
+  - id: contract://send-operator-alert
+    version: 1
+    state: frozen
+    owners:
+      - email-delivery
+    consumers:
+      - ingestion-scheduler
+    bindings_hash: 7c45fab7
+  - id: contract://session-read
+    version: 1
+    state: frozen
+    owners:
+      - auth-session
+    consumers:
+      - app-shell
+      - user-prefs
+      - feed-api
+      - saved-api
+    bindings_hash: 7c45fab7
+  - id: contract://summarize-article
+    version: 1
+    state: frozen
+    owners:
+      - summarizer
+    consumers:
+      - ingestion-scheduler
+    bindings_hash: 7c45fab7
+  - id: contract://unsave-article
+    version: 1
+    state: frozen
+    owners:
+      - saved-api
+    consumers:
+      - saved-list-ui
+    bindings_hash: 7c45fab7
+  - id: contract://update-topics
+    version: 1
+    state: frozen
+    owners:
+      - user-prefs
+    consumers:
+      - settings-ui
+    bindings_hash: 7c45fab7
+  - id: contract://verify-magic-link
+    version: 1
+    state: frozen
+    owners:
+      - auth-magic-link
+    consumers:
+      - auth-ui
+    bindings_hash: 7c45fab7
+state_ownership:
+  feedUi.prefetchBuffer: feed-ui
+  feedUi.pendingDismiss: feed-ui
+  feedUi.rageDismissTimers: feed-ui
+  feedUi.gestureOverlayShown: feed-ui
+  detailUi.lastFocus: article-detail-ui
+  savedListUi.scrollPosition: saved-list-ui
+  savedListUi.pageCursor: saved-list-ui
+  settingsUi.draftTopics: settings-ui
+  authUi.formState: auth-ui
+  onboardingUi.selectedTopics: onboarding-ui
+  magic_link_tokens: auth-magic-link
+  sessions: auth-session
+  users: auth-session
+  rate_limit_counters: rate-limiter
+  users.topics: user-prefs
+  users.last_login_at: user-prefs
+  users.onboarded_at: user-prefs
+  ingest_runs: ingestion-scheduler
+  newsapi_daily_counter: ingestion-scheduler
+  articles: dedup
+  dedup_url_hits: dedup
+  dedup_trgm_hits: dedup
+  articles.summary: summarizer
+  claude_spend_daily: cost-monitor
+  swipe_events: feed-api
+  saved: saved-store
+  dismissed: dismissed-store
+consumer_index:
+  contract://article-by-id:
+    - article-detail-ui
+  contract://check-rate-limit:
+    - auth-magic-link
+    - feed-api
+  contract://cost-check:
+    - ingestion-scheduler
+    - summarizer
+  contract://cost-record:
+    - summarizer
+  contract://create-session:
+    - auth-magic-link
+  contract://dedup-input:
+    - ingestion-newsapi
+    - ingestion-gdelt
+    - ingestion-rss
+  contract://dedup-pipeline:
+    - ingestion-scheduler
+  contract://design-tokens-css:
+    - app-shell
+    - feed-ui
+    - article-detail-ui
+    - saved-list-ui
+    - settings-ui
+    - auth-ui
+    - onboarding-ui
+  contract://dismiss-article:
+    - feed-ui
+    - article-detail-ui
+  contract://dismissed-ids-read:
+    - feed-api
+  contract://feed-candidates:
+    - feed-ui
+  contract://ingestion-source:
+    - ingestion-scheduler
+  contract://initial-topics:
+    - onboarding-ui
+  contract://logout:
+    - settings-ui
+  contract://onboarding-guard:
+    - routing
+  contract://prefs-read:
+    - feed-ui
+    - feed-api
+  contract://rage-dismiss-aggregate:
+    - settings-ui
+  contract://request-magic-link:
+    - auth-ui
+  contract://route-guard:
+    - routing
+  contract://routing-mount:
+    - app-shell
+  contract://save-article:
+    - feed-ui
+    - article-detail-ui
+  contract://saved-count:
+    - app-shell
+    - settings-ui
+  contract://saved-ids-read:
+    - feed-api
+  contract://saved-list-page:
+    - saved-list-ui
+  contract://saved-store-ops:
+    - saved-api
+  contract://send-magic-link-email:
+    - auth-magic-link
+  contract://send-operator-alert:
+    - ingestion-scheduler
+  contract://session-read:
+    - app-shell
+    - user-prefs
+    - feed-api
+    - saved-api
+  contract://summarize-article:
+    - ingestion-scheduler
+  contract://unsave-article:
+    - saved-list-ui
+  contract://update-topics:
+    - settings-ui
+  contract://verify-magic-link:
+    - auth-ui

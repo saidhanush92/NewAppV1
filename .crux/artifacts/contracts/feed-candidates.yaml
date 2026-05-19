@@ -1,0 +1,21 @@
+id: contract://feed-candidates
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [feed-api]
+consumers: [feed-ui]
+shape:
+  request:
+    fetchCandidates:
+      cursor: "string | undefined"
+      limit: "number"
+  response:
+    fetchCandidates:
+      items: "ArticleCard[]"
+      nextCursor: "string | null"
+errors:
+  - FeedQueryError
+  - UnauthorizedFeedAccess
+bindings:
+  typescript:
+    symbol: "@server/api/feed#fetchCandidates"

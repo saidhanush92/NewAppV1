@@ -1,0 +1,16 @@
+id: contract://rage-dismiss-aggregate
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [feed-api]
+consumers: [settings-ui]
+shape:
+  request:
+    getRageDismissAggregateByTopic:
+      userId: "string"
+  response:
+    getRageDismissAggregateByTopic:
+      perTopic: "TopicRageRate[]"
+bindings:
+  typescript:
+    symbol: "@server/api/feed#getRageDismissAggregateByTopic"

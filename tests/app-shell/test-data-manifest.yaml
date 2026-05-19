@@ -1,0 +1,283 @@
+schema_version: 1
+module: app-shell
+
+fixtures:
+  # ── AC-V1 handle presence ────────────────────────────────────────────────
+  - id: all-required-handles-present
+    ac_id: AC-V1
+    class: positive
+    description: >
+      AppShell renders and all 21 required data-handle attributes are present
+      in the DOM when the component mounts with default props.
+    path: tests/app-shell/app-shell-handles.test.tsx
+
+  - id: app-root-contains-left-rail-and-masthead
+    ac_id: AC-V1
+    class: positive
+    description: >
+      app-root element is an ancestor of both left-rail and masthead,
+      confirming the chrome hierarchy.
+    path: tests/app-shell/app-shell-handles.test.tsx
+
+  - id: mobile-tabbar-within-app-root
+    ac_id: AC-V1
+    class: positive
+    description: >
+      mobile-tabbar is rendered within the app-root subtree.
+    path: tests/app-shell/app-shell-handles.test.tsx
+
+  - id: rail-session-inside-left-rail
+    ac_id: AC-V1
+    class: positive
+    description: >
+      rail-session is nested inside left-rail as required by the visual spec.
+    path: tests/app-shell/app-shell-handles.test.tsx
+
+  - id: rail-nav-inside-left-rail
+    ac_id: AC-V1
+    class: positive
+    description: >
+      rail-nav is nested inside left-rail.
+    path: tests/app-shell/app-shell-handles.test.tsx
+
+  - id: brand-inside-masthead
+    ac_id: AC-V1
+    class: positive
+    description: >
+      brand element is rendered inside the masthead region.
+    path: tests/app-shell/app-shell-handles.test.tsx
+
+  - id: masthead-date-and-position-inside-masthead
+    ac_id: AC-V1
+    class: positive
+    description: >
+      masthead-date and masthead-position are children of masthead.
+    path: tests/app-shell/app-shell-handles.test.tsx
+
+  - id: nav-items-inside-rail-nav
+    ac_id: AC-V1
+    class: positive
+    description: >
+      nav-feed, nav-saved, nav-settings are nested inside rail-nav.
+    path: tests/app-shell/app-shell-handles.test.tsx
+
+  - id: tab-items-inside-mobile-tabbar
+    ac_id: AC-V1
+    class: positive
+    description: >
+      tab-feed, tab-saved, tab-settings are nested inside mobile-tabbar.
+    path: tests/app-shell/app-shell-handles.test.tsx
+
+  - id: stat-items-inside-rail-session
+    ac_id: AC-V1
+    class: positive
+    description: >
+      stat-seen, stat-saved, stat-dismissed are nested inside rail-session.
+    path: tests/app-shell/app-shell-handles.test.tsx
+
+  # ── AC-V1 data binding ───────────────────────────────────────────────────
+  - id: user-email-shows-session-email
+    ac_id: AC-V1
+    class: positive
+    description: >
+      user-email element contains the userEmail prop value passed from session.
+    path: tests/app-shell/app-shell-data.test.tsx
+
+  - id: user-email-different-for-each-user
+    ac_id: AC-V1
+    class: positive
+    description: >
+      Passing a different email renders the new value in user-email (prop binding works).
+    path: tests/app-shell/app-shell-data.test.tsx
+
+  - id: user-email-not-empty-when-provided
+    ac_id: AC-V1
+    class: negative
+    description: >
+      user-email element is never rendered empty when a non-empty email is passed.
+    path: tests/app-shell/app-shell-data.test.tsx
+
+  - id: saved-count-shows-nonzero
+    ac_id: AC-V1
+    class: positive
+    description: >
+      saved-count element displays the savedCount=7 prop value.
+    path: tests/app-shell/app-shell-data.test.tsx
+
+  - id: saved-count-shows-zero
+    ac_id: AC-V1
+    class: edge
+    description: >
+      saved-count element shows "0" when savedCount prop is 0; element is not hidden.
+    path: tests/app-shell/app-shell-data.test.tsx
+
+  - id: stat-seen-shows-value
+    ac_id: AC-V1
+    class: positive
+    description: >
+      stat-seen element contains the statSeen prop value.
+    path: tests/app-shell/app-shell-data.test.tsx
+
+  - id: stat-saved-shows-value
+    ac_id: AC-V1
+    class: positive
+    description: >
+      stat-saved element contains the statSaved prop value.
+    path: tests/app-shell/app-shell-data.test.tsx
+
+  - id: stat-dismissed-shows-value
+    ac_id: AC-V1
+    class: positive
+    description: >
+      stat-dismissed element contains the statDismissed prop value.
+    path: tests/app-shell/app-shell-data.test.tsx
+
+  # ── AC-V1 navigation routes ──────────────────────────────────────────────
+  - id: nav-feed-links-to-feed-route
+    ac_id: AC-V1
+    class: positive
+    description: >
+      nav-feed element links to /feed (href="/feed").
+    path: tests/app-shell/app-shell-nav.test.tsx
+
+  - id: nav-saved-links-to-saved-route
+    ac_id: AC-V1
+    class: positive
+    description: >
+      nav-saved element links to /saved.
+    path: tests/app-shell/app-shell-nav.test.tsx
+
+  - id: nav-settings-links-to-settings-route
+    ac_id: AC-V1
+    class: positive
+    description: >
+      nav-settings element links to /settings.
+    path: tests/app-shell/app-shell-nav.test.tsx
+
+  - id: tab-feed-links-to-feed-route
+    ac_id: AC-V1
+    class: positive
+    description: >
+      tab-feed links to /feed in mobile tabbar.
+    path: tests/app-shell/app-shell-nav.test.tsx
+
+  - id: tab-saved-links-to-saved-route
+    ac_id: AC-V1
+    class: positive
+    description: >
+      tab-saved links to /saved in mobile tabbar.
+    path: tests/app-shell/app-shell-nav.test.tsx
+
+  - id: tab-settings-links-to-settings-route
+    ac_id: AC-V1
+    class: positive
+    description: >
+      tab-settings links to /settings in mobile tabbar.
+    path: tests/app-shell/app-shell-nav.test.tsx
+
+  # ── AC-V1 public API exports ─────────────────────────────────────────────
+  - id: mountAppShell-exported
+    ac_id: AC-V1
+    class: positive
+    description: >
+      mountAppShell() is exported as a callable function from the AppShell module.
+    path: tests/app-shell/app-shell-public-api.test.ts
+
+  - id: showGlobalToast-exported
+    ac_id: AC-V1
+    class: positive
+    description: >
+      showGlobalToast() is exported as a callable function from the AppShell module.
+    path: tests/app-shell/app-shell-public-api.test.ts
+
+  - id: showGlobalToast-accepts-info-kind
+    ac_id: AC-V1
+    class: positive
+    description: >
+      showGlobalToast("msg", "info") does not throw — the info kind is valid.
+    path: tests/app-shell/app-shell-public-api.test.ts
+
+  - id: showGlobalToast-accepts-error-kind
+    ac_id: AC-V1
+    class: positive
+    description: >
+      showGlobalToast("msg", "error") does not throw — the error kind is valid.
+    path: tests/app-shell/app-shell-public-api.test.ts
+
+  # ── AC-V4 toast accessibility ─────────────────────────────────────────────
+  - id: toast-error-renders-role-alert
+    ac_id: AC-V4
+    class: positive
+    description: >
+      After showGlobalToast("msg", "error"), an element with role=alert
+      is present in the DOM and contains the message text.
+    path: tests/app-shell/app-shell-toast.test.tsx
+
+  - id: toast-info-renders-polite-live-region
+    ac_id: AC-V4
+    class: positive
+    description: >
+      After showGlobalToast("msg", "info"), a role=status or role=log live
+      region is present (polite announcement).
+    path: tests/app-shell/app-shell-toast.test.tsx
+
+  - id: toast-alert-not-aria-hidden
+    ac_id: AC-V4
+    class: negative
+    description: >
+      The role=alert element produced by an error toast is never aria-hidden=true,
+      ensuring screen readers can announce it.
+    path: tests/app-shell/app-shell-toast.test.tsx
+
+  # ── AC-V4 structural a11y ─────────────────────────────────────────────────
+  - id: rail-nav-landmark-or-label
+    ac_id: AC-V4
+    class: positive
+    description: >
+      rail-nav is a <nav> or has an aria-label so it forms an accessible
+      navigation landmark.
+    path: tests/app-shell/app-shell-a11y.test.tsx
+
+  - id: mobile-tabbar-landmark-or-label
+    ac_id: AC-V4
+    class: positive
+    description: >
+      mobile-tabbar is a <nav> or has an aria-label.
+    path: tests/app-shell/app-shell-a11y.test.tsx
+
+  - id: nav-feed-has-accessible-text
+    ac_id: AC-V4
+    class: positive
+    description: >
+      nav-feed has non-empty visible text or aria-label satisfying WCAG 2.1 AA.
+    path: tests/app-shell/app-shell-a11y.test.tsx
+
+  - id: nav-saved-has-accessible-text
+    ac_id: AC-V4
+    class: positive
+    description: >
+      nav-saved has non-empty visible text or aria-label.
+    path: tests/app-shell/app-shell-a11y.test.tsx
+
+  - id: nav-settings-has-accessible-text
+    ac_id: AC-V4
+    class: positive
+    description: >
+      nav-settings has non-empty visible text or aria-label.
+    path: tests/app-shell/app-shell-a11y.test.tsx
+
+  - id: masthead-is-header-landmark
+    ac_id: AC-V4
+    class: positive
+    description: >
+      masthead is a <header> element or lives inside one, forming a banner
+      landmark for WCAG 2.1 AA conformance.
+    path: tests/app-shell/app-shell-a11y.test.tsx
+
+  - id: brand-is-non-empty
+    ac_id: AC-V4
+    class: positive
+    description: >
+      brand element has non-empty text or an image/SVG child — not an empty
+      decorative slot.
+    path: tests/app-shell/app-shell-a11y.test.tsx

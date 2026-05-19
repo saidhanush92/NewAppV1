@@ -1,0 +1,127 @@
+schema_version: 1
+module: auth-ui
+fixtures:
+  # ── AC-1: Request magic link ────────────────────────────────────────────────
+  - id: empty-email-submit-rejected
+    ac_id: AC-1
+    class: negative
+    description: Submitting an empty email shows a validation error and does not call requestMagicLink
+
+  - id: malformed-email-submit-rejected
+    ac_id: AC-1
+    class: negative
+    description: Submitting a non-email string shows a validation error and does not call requestMagicLink
+
+  - id: valid-email-calls-request-magic-link
+    ac_id: AC-1
+    class: positive
+    description: Submitting a valid email calls requestMagicLink with that email address
+
+  - id: valid-email-emits-magic-link-requested-event
+    ac_id: AC-1
+    class: positive
+    description: Submitting a valid email emits the magic-link-requested event with the email
+
+  - id: success-transitions-to-check-mail
+    ac_id: AC-1
+    class: positive
+    description: After a successful request the card transitions to the check-mail state rendering auth-check-mail
+
+  - id: success-renders-login-check-email
+    ac_id: AC-1
+    class: positive
+    description: After a successful request the login-check-email handle is visible in the DOM
+
+  - id: success-hides-auth-form
+    ac_id: AC-1
+    class: positive
+    description: After a successful request the auth-form handle is removed from the DOM
+
+  - id: rate-limited-shows-error
+    ac_id: AC-1
+    class: negative
+    description: A 429 rate-limit rejection surfaces a user-visible error message inside auth-form
+
+  - id: rate-limited-keeps-form-visible
+    ac_id: AC-1
+    class: negative
+    description: A 429 rate-limit rejection keeps auth-form in the DOM so the user can retry
+
+  - id: blocked-domain-shows-error
+    ac_id: AC-1
+    class: negative
+    description: A DOMAIN_BLOCKED rejection surfaces a user-visible domain error inside auth-form
+
+  # ── AC-2: Verify token (success) ───────────────────────────────────────────
+  - id: verify-calls-verify-magic-link
+    ac_id: AC-2
+    class: positive
+    description: AuthVerifyCard calls verifyMagicLink with the token prop on mount
+
+  - id: verify-success-redirects
+    ac_id: AC-2
+    class: positive
+    description: Successful verification calls router.replace to a non-login/non-verify route
+
+  - id: verify-success-emits-on-verified
+    ac_id: AC-2
+    class: positive
+    description: Successful verification calls the onVerified callback
+
+  # ── AC-3: Expired / invalid token ──────────────────────────────────────────
+  - id: expired-token-renders-auth-expired
+    ac_id: AC-3
+    class: negative
+    description: TOKEN_EXPIRED rejection renders the auth-expired handle
+
+  - id: expired-token-shows-retry-cta
+    ac_id: AC-3
+    class: negative
+    description: TOKEN_EXPIRED rejection shows a resend / retry call-to-action inside auth-expired
+
+  - id: expired-token-no-redirect
+    ac_id: AC-3
+    class: negative
+    description: TOKEN_EXPIRED rejection does not call router.replace
+
+  - id: invalid-token-shows-error
+    ac_id: AC-3
+    class: negative
+    description: TOKEN_INVALID rejection shows a user-visible error message inside auth-verify-card
+
+  - id: invalid-token-no-redirect
+    ac_id: AC-3
+    class: negative
+    description: TOKEN_INVALID rejection does not call router.replace
+
+  - id: missing-token-treated-as-invalid
+    ac_id: AC-3
+    class: edge
+    description: An empty token string surfaces an invalid/missing error state without redirecting
+
+  # ── AC-V2: Design-tokens compliance ────────────────────────────────────────
+  - id: design-tokens-import-smoke
+    ac_id: AC-V2
+    class: positive
+    description: Importing the auth-ui module does not throw — design-tokens CSS boundary is intact
+
+  # ── Shell / route switching ─────────────────────────────────────────────────
+  - id: screen-auth-on-login-route
+    ac_id: AC-1
+    class: positive
+    description: AuthShell renders screen-auth handle on the /login route
+
+  - id: screen-auth-on-verify-route
+    ac_id: AC-2
+    class: positive
+    description: AuthShell renders screen-auth handle on the /auth/verify route
+
+  - id: login-route-shows-request-card
+    ac_id: AC-1
+    class: positive
+    description: AuthShell shows auth-request-card on /login and hides auth-verify-card
+
+  - id: verify-route-shows-verify-card
+    ac_id: AC-2
+    class: positive
+    description: AuthShell shows auth-verify-card on /auth/verify and hides auth-request-card

@@ -1,0 +1,23 @@
+id: contract://dedup-input
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [dedup]
+consumers: [ingestion-newsapi, ingestion-gdelt, ingestion-rss]
+shape:
+  request:
+    dedupByUrl:
+      article: "NormalizedArticle"
+    dedupByTrgm:
+      article: "NormalizedArticle"
+      windowHours: "number"
+  response:
+    dedupByUrl:
+      result: "DedupResult"
+    dedupByTrgm:
+      result: "DedupResult"
+errors:
+  - DedupCanonicalConflict
+bindings:
+  typescript:
+    symbol: "@server/dedup#dedupByUrl"

@@ -1,0 +1,34 @@
+{
+  "articles": [
+    {
+      "url": "https://www.reuters.com/technology/valid-article-all-fields/",
+      "url_mobile": "",
+      "title": "Valid Article With All Fields",
+      "seendate": "20260517T080000Z",
+      "socialimage": "",
+      "domain": "reuters.com",
+      "language": "English",
+      "sourcecountry": "United States"
+    },
+    {
+      "url": "",
+      "url_mobile": "",
+      "title": "Article With Empty URL",
+      "seendate": "20260517T090000Z",
+      "socialimage": "",
+      "domain": "example.com",
+      "language": "English",
+      "sourcecountry": "United States"
+    },
+    {
+      "url": null,
+      "url_mobile": "",
+      "title": "Article With Null URL",
+      "seendate": "20260517T100000Z",
+      "socialimage": "",
+      "domain": "badsite.com",
+      "language": "English",
+      "sourcecountry": "United States"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+id: contract://design-tokens-css
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [design-tokens]
+consumers: [app-shell, feed-ui, article-detail-ui, saved-list-ui, settings-ui, auth-ui, onboarding-ui]
+shape:
+  exports:
+    "--bg": "oklch color"
+    "--paper": "oklch color"
+    "--ink": "oklch color"
+    "--ink-2": "oklch color"
+    "--signal": "oklch color"
+    "--font-display": "css font stack"
+    "--font-body": "css font stack"
+    "--font-mono": "css font stack"
+    "--shadow-card": "css shadow"
+bindings:
+  typescript:
+    symbol: "src/styles/tokens.css"

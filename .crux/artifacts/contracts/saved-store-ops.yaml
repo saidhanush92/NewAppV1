@@ -1,0 +1,34 @@
+id: contract://saved-store-ops
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [saved-store]
+consumers: [saved-api]
+shape:
+  request:
+    save:
+      userId: "string"
+      articleId: "string"
+    unsave:
+      userId: "string"
+      articleId: "string"
+    listByUser:
+      userId: "string"
+      cursor: "string | undefined"
+      limit: "number"
+    count:
+      userId: "string"
+  response:
+    save:
+      ok: "boolean"
+    unsave:
+      ok: "boolean"
+    listByUser:
+      page: "SavedPage"
+    count:
+      total: "number"
+errors:
+  - AlreadySavedError
+bindings:
+  typescript:
+    symbol: "@server/stores/saved"

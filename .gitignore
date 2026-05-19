@@ -1,0 +1,37 @@
+.crux/secrets/
+.crux/audit/agent-transcripts/
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js build output
+.next/
+out/
+dist/
+
+# Environment variables — NEVER commit real secrets
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+# .env.example IS committed (no real values)
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+
+# Misc
+.DS_Store
+*.pem
+.vercel
+.turbo
+
+# Editor
+.vscode/settings.json
+.idea/
+
+# OS
+Thumbs.db

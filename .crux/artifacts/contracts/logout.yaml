@@ -1,0 +1,16 @@
+id: contract://logout
+kind: internal-module-contract
+version: 1
+state: proposed
+owners: [auth-session]
+consumers: [settings-ui]
+shape:
+  request:
+    invalidateSession:
+      sessionId: "string"
+  response:
+    invalidateSession:
+      ok: "boolean"
+bindings:
+  typescript:
+    symbol: "@server/auth/session#invalidateSession"
